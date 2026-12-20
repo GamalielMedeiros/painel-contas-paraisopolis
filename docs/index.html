@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contas Públicas de Paraisópolis</title>
+<meta name="description" content="Painel diário das contas públicas de Paraisópolis-MG: receitas, despesas, fornecedores, licitações, contratos, diárias e indicadores da LRF.">
+<style>
+:root {
+  color-scheme: light;
+  --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --track: #e3ebf5;
+  --good: #0aac23; --good-ink: #006c10; --warn: #fbb315; --serious: #f18a59; --crit: #dc3c3d;
+  --wash: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --track: #26313d;
+    --good: #0aac23; --good-ink: #53c556; --wash: rgba(51,140,237,0.12);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--plane); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--s1); }
+header.top { background: var(--surface); border-bottom: 1px solid var(--border); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+.top .wrap { padding-top: 18px; padding-bottom: 12px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: -0.01em; }
+.sub { color: var(--ink-2); font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--ink); padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--s1); color: #fff; }
+nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border); }
+nav.tabs .wrap { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+nav.tabs button { flex: none; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 14px; padding: 11px 12px; cursor: pointer; border-bottom: 2px solid transparent; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--s1); font-weight: 600; }
+main { padding: 18px 0 40px; }
+section.tab { display: none; }
+section.tab.on { display: block; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); margin-bottom: 14px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.card .desc { color: var(--ink-2); font-size: 13px; margin: 0 0 12px; }
+.kpi .lbl { color: var(--ink-2); font-size: 13px; }
+.kpi .val { font-size: 24px; font-weight: 600; margin: 2px 0; letter-spacing: -0.01em; }
+.kpi .det { font-size: 13px; color: var(--ink-2); }
+.mt { margin-top: 14px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--border); white-space: nowrap; }
+.badge i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.alert { border-left: 3px solid var(--warn); padding: 10px 12px; background: var(--surface); border-radius: 6px; margin-bottom: 14px; font-size: 14px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+/* barras horizontais */
+.hb { display: grid; grid-template-columns: minmax(110px, 38%) 1fr auto; gap: 6px 10px; align-items: center; font-size: 13.5px; }
+.hb .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb .tr { position: relative; height: 14px; }
+.hb .tr .bg { position: absolute; inset: 0 auto 0 0; background: var(--track); border-radius: 0 4px 4px 0; }
+.hb .tr .fg { position: absolute; inset: 0 auto 0 0; background: var(--s1); border-radius: 0 4px 4px 0; }
+.hb .vl { font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; font-size: 13px; }
+.hb .vl small { color: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--ink-2); margin: -4px 0 10px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+/* tabelas */
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 12.5px; white-space: nowrap; cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--surface); }
+th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td .sm { color: var(--ink-2); font-size: 12.5px; }
+tr:hover td { background: var(--wash); }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+input[type=search] { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--plane); color: var(--ink); min-width: 240px; flex: 1; max-width: 420px; }
+label.chk { font-size: 13.5px; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; }
+.more { margin-top: 8px; font: inherit; font-size: 13.5px; background: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; color: var(--ink); cursor: pointer; }
+.cnt { color: var(--ink-2); font-size: 13px; }
+/* svg */
+svg text { fill: var(--ink-2); font-size: 11.5px; font-family: inherit; }
+svg .gl { stroke: var(--grid); stroke-width: 1; }
+svg .ax { stroke: var(--axis); stroke-width: 1; }
+svg .ref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+svg .hit { fill: transparent; }
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,.12); border-radius: 8px; padding: 8px 10px; font-size: 13px; max-width: 320px; display: none; }
+#tip b { display: block; margin-bottom: 2px; }
+footer { color: var(--ink-2); font-size: 12.5px; padding: 18px 0 30px; border-top: 1px solid var(--border); }
+.loading { padding: 60px 0; text-align: center; color: var(--ink-2); }
+@media (max-width: 560px) { .hb { grid-template-columns: 1fr auto; } .hb .tr { grid-column: 1 / -1; order: 3; margin-bottom: 4px; } .kpi .val { font-size: 21px; } input[type=search]{min-width:0} }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div>
+    <h1>Contas Públicas de Paraisópolis</h1>
+    <div class="sub" id="sub">Carregando…</div>
+  </div>
+  <div class="seg" role="group" aria-label="Entidade" id="seg">
+    <button data-ent="1" aria-pressed="true">Prefeitura</button>
+    <button data-ent="2" aria-pressed="false">SAAE</button>
+  </div>
+</div></header>
+<nav class="tabs" aria-label="Seções"><div class="wrap" id="tabs"></div></nav>
+<main><div class="wrap" id="app"><div class="loading">Carregando os dados…</div></div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+'use strict';
+// ---------------------------------------------------------------- formatação
+const fBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const fN = new Intl.NumberFormat('pt-BR');
+const fP = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const brl = (v) => v == null ? '—' : fBRL.format(v);
+function brlC(v) {
+  if (v == null || isNaN(v)) return '—';
+  const a = Math.abs(v), s = v < 0 ? '−' : '';
+  if (a >= 1e9) return `${s}R$ ${fP.format(a / 1e9)} bi`;
+  if (a >= 1e6) return `${s}R$ ${fP.format(a / 1e6)} mi`;
+  if (a >= 1e3) return `${s}R$ ${fN.format(Math.round(a / 1e3))} mil`;
+  return `${s}R$ ${fN.format(Math.round(a))}`;
+}
+const pct = (a, b) => (b ? (a / b) * 100 : null);
+const fpct = (v) => v == null || !isFinite(v) ? '—' : `${fP.format(v)}%`;
+const dBR = (iso) => iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const TIPOEMP = { OR: 'Ordinário', ES: 'Estimativo', GL: 'Global', AN: 'Anulação', AD: 'Adicional' };
+const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const sem = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// ---------------------------------------------------------------- tooltip
+const tip = document.getElementById('tip');
+document.addEventListener('mousemove', (e) => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.innerHTML = t.getAttribute('data-tip');
+  tip.style.display = 'block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+document.addEventListener('scroll', () => (tip.style.display = 'none'), true);
+
+// ---------------------------------------------------------------- componentes
+function kpi(lbl, val, det, tipTxt) {
+  return `<div class="card kpi"${tipTxt ? ` data-tip="${esc(tipTxt)}"` : ''}><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="det">${det || ''}</div></div>`;
+}
+function status(tipo, texto) {
+  const c = { bom: 'var(--good)', alerta: 'var(--warn)', serio: 'var(--serious)', critico: 'var(--crit)', neutro: 'var(--axis)' }[tipo];
+  const ic = { bom: '✓', alerta: '!', serio: '!', critico: '✕', neutro: '·' }[tipo];
+  return `<span class="badge"><i style="background:${c}"></i>${ic} ${esc(texto)}</span>`;
+}
+// barras horizontais: rows = [{nome, valor, trilho?, extra?, tip?}]
+function barras(rows, { trilho = false, fmt = brlC, max } = {}) {
+  if (!rows.length) return '<p class="desc">Sem dados.</p>';
+  const m = max || Math.max(...rows.map((r) => Math.max(r.valor, trilho ? (r.trilho || 0) : 0)), 1);
+  return `<div class="hb">${rows.map((r) => {
+    const wf = Math.max(0, (r.valor / m) * 100), wt = trilho ? Math.max(0, ((r.trilho || 0) / m) * 100) : 0;
+    const t = r.tip || `<b>${esc(r.nome)}</b>${fmt === brlC ? brl(r.valor) : fmt(r.valor)}`;
+    return `<div class="nm" title="${esc(r.nome)}">${esc(r.nome)}</div>
+      <div class="tr" data-tip="${esc(t)}">${trilho ? `<div class="bg" style="width:${wt}%"></div>` : ''}<div class="fg" style="width:${Math.min(wf, 100)}%"></div></div>
+      <div class="vl">${fmt(r.valor)}${r.extra ? ` <small>${r.extra}</small>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+function eixoY(max) {
+  const pass = [1, 2, 2.5, 5, 10]; const bruto = max / 4; const ex = Math.pow(10, Math.floor(Math.log10(bruto || 1)));
+  const p = pass.map((x) => x * ex).find((x) => x >= bruto) || 10 * ex;
+  const ticks = []; for (let v = 0; v <= max + p * 0.001; v += p) ticks.push(v); if (ticks[ticks.length - 1] < max) ticks.push(ticks[ticks.length - 1] + p);
+  return ticks;
+}
+// colunas: dados = [{rot, valor, tip}]
+function colunas(dados, { altura = 220, fmtEixo = brlC } = {}) {
+  const W = 640, H = altura, ml = 64, mr = 8, mt = 10, mb = 24;
+  const max = Math.max(...dados.map((d) => d.valor), 1); const ticks = eixoY(max); const top = ticks[ticks.length - 1];
+  const iw = W - ml - mr, ih = H - mt - mb, bw = iw / dados.length, w = Math.min(24, bw * 0.6);
+  const y = (v) => mt + ih - (v / top) * ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  for (const t of ticks) s += `<line class="gl" x1="${ml}" x2="${W - mr}" y1="${y(t)}" y2="${y(t)}"/><text x="${ml - 6}" y="${y(t) + 4}" text-anchor="end">${fmtEixo(t).replace('R$ ', '')}</text>`;
+  dados.forEach((d, i) => {
+    const cx = ml + bw * i + bw / 2, h = Math.max(0, (d.valor / top) * ih), r = Math.min(4, h);
+    const x0 = cx - w / 2, y0 = mt + ih - h;
+    if (h > 0) s += `<path d="M${x0},${mt + ih}V${y0 + r}Q${x0},${y0} ${x0 + r},${y0}H${x0 + w - r}Q${x0 + w},${y0} ${x0 + w},${y0 + r}V${mt + ih}Z" fill="var(--s1)"/>`;
+    s += `<rect class="hit" x="${ml + bw * i}" y="${mt}" width="${bw}" height="${ih}" data-tip="${esc(d.tip || '')}"/>`;
+    s += `<text x="${cx}" y="${H - 7}" text-anchor="middle">${esc(d.rot)}</text>`;
+  });
+  s += `<line class="ax" x1="${ml}" x2="${W - mr}" y1="${mt + ih}" y2="${mt + ih}"/></svg>`;
+  return s;
+}
+// linhas: series = [{nome, cor, pontos:[{x(rot), y}]}], refs = [{valor, nome}]
+function linhas(series, { refs = [], altura = 230, fmtEixo = brlC, fmtV = brl, minY } = {}) {
+  const W = 640, H = altura, ml = 64, mr = 110, mt = 12, mb = 26;
+  const rots = series[0].pontos.map((p) => p.x);
+  const vals = series.flatMap((s) => s.pontos.map((p) => p.y)).concat(refs.map((r) => r.valor)).filter((v) => v != null);
+  let lo = minY != null ? minY : Math.min(...vals) * 0.9, hi = Math.max(...vals) * 1.05;
+  if (lo === hi) { lo = 0; hi = hi || 1; }
+  const iw = W - ml - mr, ih = H - mt - mb;
+  const x = (i) => ml + (rots.length === 1 ? iw / 2 : (i / (rots.length - 1)) * iw);
+  const y = (v) => mt + ih - ((v - lo) / (hi - lo)) * ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  for (let k = 0; k <= 4; k++) { const v = lo + ((hi - lo) * k) / 4; s += `<line class="gl" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/><text x="${ml - 6}" y="${y(v) + 4}" text-anchor="end">${fmtEixo(v).replace('R$ ', '')}</text>`; }
+  for (const r of refs) s += `<line class="ref" x1="${ml}" x2="${W - mr}" y1="${y(r.valor)}" y2="${y(r.valor)}"/><text x="${W - mr + 4}" y="${y(r.valor) + 4}">${esc(r.nome)} ${fmtEixo(r.valor)}</text>`;
+  const passo = Math.ceil(rots.length / 8);
+  rots.forEach((r, i) => { if (i % passo === 0 || i === rots.length - 1) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc(r)}</text>`; });
+  for (const se of series) {
+    const pts = se.pontos.map((p, i) => p.y == null ? null : [x(i), y(p.y)]).filter(Boolean);
+    if (pts.length > 1) s += `<polyline fill="none" stroke="${se.cor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p) => p.join(',')).join(' ')}"/>`;
+    for (const p of pts) s += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${se.cor}" stroke="var(--surface)" stroke-width="2"/>`;
+    const u = pts[pts.length - 1]; if (u && series.length > 1) s += `<text x="${u[0] + 8}" y="${u[1] + 4}" style="fill:var(--ink)">${esc(se.nome)}</text>`;
+  }
+  const bw = rots.length > 1 ? iw / (rots.length - 1) : iw;
+  rots.forEach((r, i) => {
+    const t = `<b>${esc(r)}</b>` + series.map((se) => `${esc(se.nome)}: ${fmtV(se.pontos[i].y)}`).join('<br>');
+    s += `<rect class="hit" x="${x(i) - bw / 2}" y="${mt}" width="${bw}" height="${ih}" data-tip="${esc(t)}"/>`;
+  });
+  s += `<line class="ax" x1="${ml}" x2="${W - mr}" y1="${mt + ih}" y2="${mt + ih}"/></svg>`;
+  return s;
+}
+// tabela com busca, ordenação e "mostrar mais"
+function tabela(alvo, { colunas: cols, linhas: rows, busca = true, pagina = 25, extraFiltro, ordem }) {
+  const box = typeof alvo === 'string' ? document.getElementById(alvo) : alvo;
+  let q = '', lim = pagina, sortK = ordem ? ordem[0] : null, sortD = ordem ? ordem[1] : -1;
+  box.innerHTML = `${busca ? `<div class="tools"><input type="search" placeholder="Buscar…" aria-label="Buscar"><span class="cnt"></span>${extraFiltro ? extraFiltro.html : ''}</div>` : ''}<div class="tw"><table><thead><tr>${cols.map((c) => `<th class="${c.n ? 'n' : ''}" data-k="${c.k}">${c.t}</th>`).join('')}</tr></thead><tbody></tbody></table></div><button class="more" hidden>Mostrar mais</button>`;
+  const tb = box.querySelector('tbody'), cnt = box.querySelector('.cnt'), more = box.querySelector('.more');
+  function desenhar() {
+    let r = rows;
+    if (extraFiltro) r = r.filter((x) => extraFiltro.fn(x, box));
+    if (q) { const qq = sem(q); r = r.filter((x) => sem(cols.map((c) => x[c.k]).join(' ') + ' ' + (x._busca || '')).includes(qq)); }
+    if (sortK) r = [...r].sort((a, b) => { const va = a[sortK], vb = b[sortK]; return (typeof va === 'number' ? va - vb : String(va ?? '').localeCompare(String(vb ?? ''))) * sortD; });
+    tb.innerHTML = r.slice(0, lim).map((x) => `<tr>${cols.map((c) => `<td class="${c.n ? 'n' : ''}">${c.f ? c.f(x[c.k], x) : esc(x[c.k])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" class="sm">Nada encontrado.</td></tr>`;
+    if (cnt) cnt.textContent = `${fN.format(r.length)} registro${r.length === 1 ? '' : 's'}`;
+    more.hidden = r.length <= lim;
+  }
+  if (busca) box.querySelector('input').addEventListener('input', (e) => { q = e.target.value; lim = pagina; desenhar(); });
+  if (extraFiltro) box.querySelectorAll('.tools input:not([type=search])').forEach((i) => i.addEventListener('change', () => { lim = pagina; desenhar(); }));
+  more.addEventListener('click', () => { lim += pagina * 2; desenhar(); });
+  box.querySelectorAll('th').forEach((th) => th.addEventListener('click', () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; desenhar(); }));
+  desenhar();
+}
+const card = (id, titulo, desc, corpo = '') => `<div class="card" id="${id || ''}"><h2>${titulo}</h2>${desc ? `<p class="desc">${desc}</p>` : ''}${corpo}</div>`;
+const valCol = (k, t) => ({ k, t, n: true, f: (v) => brl(v) });
+
+// ---------------------------------------------------------------- estado
+const ABAS = [['geral', 'Visão geral'], ['receitas', 'Receitas'], ['despesas', 'Despesas'], ['fornecedores', 'Fornecedores'], ['licitacoes', 'Licitações e contratos'], ['diarias', 'Diárias'], ['lrf', 'LRF e prazos'], ['sobre', 'Sobre os dados']];
+let P = null, H = [], ENT = '1', ABA = 'geral';
+const lerHash = () => { const m = location.hash.match(/#(\w+)(?:\/(\d))?/); if (m) { if (ABAS.some((a) => a[0] === m[1])) ABA = m[1]; if (m[2]) ENT = m[2]; } };
+
+function montarAbas() {
+  const t = document.getElementById('tabs');
+  t.innerHTML = ABAS.map(([k, n]) => `<button role="tab" data-aba="${k}" aria-selected="${k === ABA}">${n}</button>`).join('');
+  t.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; ABA = b.dataset.aba; location.hash = `${ABA}/${ENT}`; render(); };
+  document.getElementById('seg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; ENT = b.dataset.ent; location.hash = `${ABA}/${ENT}`; render(); };
+}
+
+function render() {
+  document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.aba === ABA));
+  document.querySelectorAll('#seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.ent === ENT));
+  document.getElementById('seg').style.visibility = ['lrf', 'sobre'].includes(ABA) ? 'hidden' : 'visible';
+  const app = document.getElementById('app');
+  const E = P.entidades[ENT];
+  app.innerHTML = '';
+  const f = { geral, receitas, despesas, fornecedores, licitacoes, diarias, lrf, sobre }[ABA];
+  f(app, E);
+  window.scrollTo({ top: 0 });
+}
+
+function avisoDefasado(app, ...partes) {
+  const d = partes.filter((p) => p && p.defasado).map((p) => p.defasado);
+  if (d.length) app.insertAdjacentHTML('beforeend', `<div class="alert">⚠ O portal não respondeu em parte da coleta de hoje. Alguns números desta página são da coleta de ${dBR(d[0])}.</div>`);
+}
+
+// ---------------------------------------------------------------- VISÃO GERAL
+function geral(app, E) {
+  const R = E.receita, D = E.despesa;
+  avisoDefasado(app, R, D);
+  const dt = D ? D.total : {};
+  const rgf = P.lrf && P.lrf.rgf && P.lrf.rgf[P.lrf.rgf.length - 1];
+  let k = '';
+  k += kpi('Receita arrecadada', brlC(R?.total.arrecadado), `${fpct(pct(R?.total.arrecadado, R?.total.previsto))} do previsto (${brlC(R?.total.previsto)})`, `<b>Receita arrecadada no ano</b>${brl(R?.total.arrecadado)}<br>Previsão atualizada: ${brl(R?.total.previsto)}<br>Já descontadas as deduções para o FUNDEB.`);
+  k += kpi('Despesa empenhada', brlC(dt.empenhado), `${fpct(pct(dt.empenhado, dt.dotAtualizada))} da dotação atualizada (${brlC(dt.dotAtualizada)})`, `<b>Empenhado no ano</b>${brl(dt.empenhado)}<br>Dotação inicial: ${brl(dt.dotInicial)}<br>Dotação atualizada: ${brl(dt.dotAtualizada)}`);
+  k += kpi('Despesa paga', brlC(dt.pago), `Liquidado: ${brlC(dt.liquidado)}`, `<b>Pago no ano</b>${brl(dt.pago)}<br>Liquidado: ${brl(dt.liquidado)}<br>Liquidado e não pago: ${brl(dt.liquidado - dt.pago)}`);
+  const res = (R?.total.arrecadado || 0) - (dt.empenhado || 0);
+  k += kpi('Arrecadado − empenhado', brlC(res), res >= 0 ? 'Arrecadou mais do que empenhou' : 'Empenhou mais do que arrecadou', '<b>Resultado de execução</b>Diferença simples entre receita arrecadada e despesa empenhada no ano. Não considera o superávit de anos anteriores usado para abrir créditos.');
+  if (ENT === '1' && rgf) {
+    const st = rgf.dtpPct >= rgf.limiteMaxPct ? ['critico', 'Acima do limite'] : rgf.dtpPct >= rgf.limitePrudPct ? ['serio', 'Acima do prudencial'] : rgf.dtpPct >= rgf.limiteAlertaPct ? ['alerta', 'Acima do alerta'] : ['bom', 'Abaixo do alerta'];
+    k += kpi('Despesa com pessoal', fpct(rgf.dtpPct) + ' da RCL', `${status(st[0], st[1])} <span>RGF ${rgf.periodo}º sem./${rgf.exercicio}</span>`, `<b>Despesa total com pessoal</b>${brl(rgf.dtp)}<br>RCL ajustada: ${brl(rgf.rclAjustada)}<br>Alerta ${fpct(rgf.limiteAlertaPct)} · Prudencial ${fpct(rgf.limitePrudPct)} · Máximo ${fpct(rgf.limiteMaxPct)}`);
+  }
+  if (E.restos) k += kpi('Restos a pagar', brlC(E.restos.saldo), `a pagar de ${brlC(E.restos.inscrito)} inscritos`, `<b>Restos a pagar de anos anteriores</b>Inscrito: ${brl(E.restos.inscrito)}<br>Pago: ${brl(E.restos.pago)}<br>Saldo: ${brl(E.restos.saldo)}`);
+  app.insertAdjacentHTML('beforeend', `<div class="grid kpis">${k}</div>`);
+
+  // novidades
+  const N = E.novidades;
+  let nov = '';
+  if (N) {
+    nov = card('nov', 'Lançado desde a atualização anterior', `${fN.format(N.quantidade)} lançamento${N.quantidade === 1 ? '' : 's'} de empenho novo${N.quantidade === 1 ? '' : 's'} desde ${dBR(N.desde)}, somando ${brl(N.valor)}. Anulações entram com valor negativo.`, '<div id="tnov"></div>');
+  } else {
+    nov = card('nov', 'Lançamentos recentes', `Empenhos com data nos 14 dias até ${dBR(D?.ultimaData)}. A partir da segunda atualização, este quadro passa a mostrar só o que entrou de um dia para o outro.`, '<div id="tnov"></div>');
+  }
+  const meses = (D?.mensal || []).map((m) => ({ rot: MESES[m.mes - 1], valor: m.empenhado, tip: `<b>${MESES[m.mes - 1]}/${P.exercicio}</b>Empenhado: ${brl(m.empenhado)}<br>Anulado: ${brl(m.anulado)}<br>Lançamentos: ${fN.format(m.n)}` }));
+  app.insertAdjacentHTML('beforeend', `<div class="grid g2">
+    ${card('', 'Empenhos por mês', 'Valor empenhado pela data do empenho, sem as anulações (passe o mouse para ver as anulações do mês).', colunas(meses))}
+    ${card('', 'Execução por órgão', 'Empenhado (azul) sobre a dotação atualizada (trilho claro).', '<div class="legend"><span style="--c:var(--s1)">Empenhado</span><span style="--c:var(--track)">Dotação atualizada</span></div>' + barras((D?.porOrgao || []).map((o) => ({ nome: titulo(o.nome), valor: o.empenhado, trilho: o.dotAtualizada, extra: fpct(pct(o.empenhado, o.dotAtualizada)), tip: `<b>${esc(titulo(o.nome))}</b>Dotação atualizada: ${brl(o.dotAtualizada)}<br>Empenhado: ${brl(o.empenhado)}<br>Liquidado: ${brl(o.liquidado)}<br>Pago: ${brl(o.pago)}` })), { trilho: true }))}
+  </div><div class="mt">${nov}</div>`);
+  const lista = N ? N.lista : (D?.recentes || []);
+  tabela('tnov', { colunas: colsEmp(), linhas: lista, pagina: 15 });
+
+  // histórico diário
+  const hs = H.filter((h) => h[ENT] && h.exercicio === P.exercicio);
+  if (hs.length >= 2) {
+    app.insertAdjacentHTML('beforeend', `<div class="mt">${card('', 'Evolução diária', 'Valores acumulados no ano, registrados a cada atualização do painel.', linhas([
+      { nome: 'Arrecadado', cor: 'var(--s1)', pontos: hs.map((h) => ({ x: dBR(h.data).slice(0, 5), y: h[ENT].arrecadado })) },
+      { nome: 'Empenhado', cor: 'var(--s2)', pontos: hs.map((h) => ({ x: dBR(h.data).slice(0, 5), y: h[ENT].empenhado })) },
+      { nome: 'Pago', cor: 'var(--s3)', pontos: hs.map((h) => ({ x: dBR(h.data).slice(0, 5), y: h[ENT].pago })) },
+    ]))}</div>`);
+  }
+}
+function colsEmp() {
+  return [
+    { k: 'data', t: 'Data', f: (v) => dBR(v) },
+    { k: 'numero', t: 'Empenho', f: (v, x) => `${esc(v)}<div class="sm">${TIPOEMP[x.tipo] || esc(x.tipo)}</div>` },
+    { k: 'fornecedor', t: 'Credor', f: (v, x) => `${esc(v)}<div class="sm">${esc(x.doc)}</div>` },
+    { k: 'historico', t: 'Histórico', f: (v, x) => `${esc(v)}<div class="sm">${esc(x.unidade)} · ${esc(x.natureza)}</div>` },
+    valCol('valor', 'Valor'),
+  ];
+}
+
+// ---------------------------------------------------------------- RECEITAS
+function receitas(app, E) {
+  const R = E.receita; if (!R) return app.insertAdjacentHTML('beforeend', '<p>Sem dados de receita.</p>');
+  avisoDefasado(app, R);
+  let k = kpi('Arrecadado no ano', brlC(R.total.arrecadado), `${fpct(pct(R.total.arrecadado, R.total.previsto))} da previsão atualizada`);
+  k += kpi('Previsão atualizada', brlC(R.total.previsto), `Previsão inicial: ${brlC(R.total.inicial)}`);
+  if (R.correntes) k += kpi('Receitas correntes', brlC(R.correntes.arrecadado), `${fpct(pct(R.correntes.arrecadado, R.correntes.previsto))} do previsto`);
+  if (R.capital) k += kpi('Receitas de capital', brlC(R.capital.arrecadado), `${fpct(pct(R.capital.arrecadado, R.capital.previsto))} do previsto (${brlC(R.capital.previsto)})`);
+  if (R.deducoes && R.deducoes.arrecadado) k += kpi('Deduções para o FUNDEB', brlC(-R.deducoes.arrecadado), 'Retidas das transferências');
+  app.insertAdjacentHTML('beforeend', `<div class="grid kpis">${k}</div>`);
+  app.insertAdjacentHTML('beforeend', `<div class="grid g2">
+    ${card('', 'Arrecadado x previsto, por origem', 'Arrecadado (azul) sobre a previsão atualizada (trilho claro). O percentual é a realização da previsão.', '<div class="legend"><span style="--c:var(--s1)">Arrecadado</span><span style="--c:var(--track)">Previsto</span></div>' + barras(R.origens.filter((o) => o.previsto || o.arrecadado).sort((a, b) => b.arrecadado - a.arrecadado).map((o) => ({ nome: titulo(o.nome), valor: o.arrecadado, trilho: o.previsto, extra: fpct(pct(o.arrecadado, o.previsto)), tip: `<b>${esc(titulo(o.nome))}</b>Previsto: ${brl(o.previsto)}<br>Arrecadado: ${brl(o.arrecadado)}<br>Realização: ${fpct(pct(o.arrecadado, o.previsto))}` })), { trilho: true }))}
+    ${card('', 'Maiores receitas do ano', '', barras(R.principais.slice(0, 12).map((o) => ({ nome: titulo(o.nome), valor: o.arrecadado, extra: o.previsto ? fpct(pct(o.arrecadado, o.previsto)) : 'sem previsão', tip: `<b>${esc(titulo(o.nome))}</b>Código ${o.codigo}<br>Previsto: ${brl(o.previsto)}<br>Arrecadado: ${brl(o.arrecadado)}` }))))}
+  </div><div class="mt">${card('', 'Receitas detalhadas', 'As 20 maiores receitas pelo valor arrecadado.', '<div id="trec"></div>')}</div>`);
+  tabela('trec', { colunas: [{ k: 'codigo', t: 'Código' }, { k: 'nome', t: 'Receita', f: (v) => esc(titulo(v)) }, valCol('previsto', 'Previsto'), valCol('arrecadado', 'Arrecadado'), { k: '_p', t: '%', n: true, f: (v, x) => fpct(pct(x.arrecadado, x.previsto)) }], linhas: R.principais, busca: false, pagina: 20 });
+}
+const SIGLAS = /^(ICMS|IPVA|IPTU|ITBI|ISS|ISSQN|IRRF|FPM|ITR|IPI|SUS|FUNDEB|FNDE|FNAS|CIDE|IOF|ACS|MAC|INSS|PIS|PASEP|FGTS|SAAE|COSIP|CEP|ESF)$/i;
+function titulo(s) {
+  return String(s || '').toLowerCase().replace(/(^|[\s(\-–/])([\p{L}])/gu, (m, a, b) => a + b.toUpperCase())
+    .replace(/\b(De|Da|Do|Das|Dos|E|Em|Na|No|Para|Por|A|O|Ao|Com|Sobre)\b/g, (w) => w.toLowerCase())
+    .replace(/[\p{L}]+/gu, (w) => SIGLAS.test(w) ? w.toUpperCase() : w).replace(/^./, (c) => c.toUpperCase());
+}
+
+// ---------------------------------------------------------------- DESPESAS
+function despesas(app, E) {
+  const D = E.despesa; if (!D) return app.insertAdjacentHTML('beforeend', '<p>Sem dados de despesa.</p>');
+  avisoDefasado(app, D);
+  const t = D.total;
+  let k = kpi('Dotação atualizada', brlC(t.dotAtualizada), `Inicial: ${brlC(t.dotInicial)} (${t.dotInicial ? (t.dotAtualizada >= t.dotInicial ? '+' : '') + fpct(pct(t.dotAtualizada - t.dotInicial, t.dotInicial)) : '—'})`, `<b>Orçamento autorizado</b>Inicial: ${brl(t.dotInicial)}<br>Atualizado: ${brl(t.dotAtualizada)}<br>Diferença: ${brl(t.dotAtualizada - t.dotInicial)} (créditos adicionais e remanejamentos)`);
+  k += kpi('Empenhado', brlC(t.empenhado), `${fpct(pct(t.empenhado, t.dotAtualizada))} da dotação`);
+  k += kpi('Liquidado', brlC(t.liquidado), `${fpct(pct(t.liquidado, t.empenhado))} do empenhado`);
+  k += kpi('Pago', brlC(t.pago), `${fpct(pct(t.pago, t.liquidado))} do liquidado`);
+  k += kpi('Lançamentos de empenho', fN.format(D.nEmpenhos), `último em ${dBR(D.ultimaData)}`, `<b>Lançamentos por tipo</b>${(D.tipos || []).map((x) => `${TIPOEMP[x.nome] || x.nome}: ${fN.format(x.n)} (${brl(x.valor)})`).join('<br>')}`);
+  app.insertAdjacentHTML('beforeend', `<div class="grid kpis">${k}</div>`);
+  const fr = (rows, n = 12) => barras(rows.slice(0, n).map((o) => ({ nome: titulo(o.nome), valor: o.empenhado, extra: fpct(pct(o.empenhado, t.empenhado)), tip: `<b>${esc(o.nome)}</b>Empenhado: ${brl(o.empenhado)}<br>Liquidado: ${brl(o.liquidado)}<br>Pago: ${brl(o.pago)}<br>Lançamentos: ${fN.format(o.n)}` })));
+  app.insertAdjacentHTML('beforeend', `<div class="grid g2">
+    ${card('', 'Por função de governo', 'Empenhado no ano e participação no total.', fr(D.porFuncao))}
+    ${card('', 'Por unidade orçamentária', 'Empenhado no ano e participação no total.', fr(D.porUnidade))}
+    ${card('', 'Por fonte de recurso', 'De onde vem o dinheiro que paga a despesa.', fr(D.porFonte, 10))}
+    ${card('', 'Por natureza da despesa', 'O que está sendo comprado ou pago.', fr(D.porNatureza, 10))}
+  </div>
+  <div class="mt">${card('', 'Lançamentos recentes', `Empenhos, reforços e anulações com data nos 14 dias até ${dBR(D.ultimaData)}.`, '<div id="trc"></div>')}</div>
+  <div class="mt">${card('', 'Maiores empenhos do ano', 'Os 40 maiores lançamentos de empenho (sem anulações).', '<div id="tmx"></div>')}</div>`);
+  tabela('trc', { colunas: colsEmp(), linhas: D.recentes, pagina: 25 });
+  tabela('tmx', { colunas: colsEmp(), linhas: D.maiores, pagina: 15, ordem: ['valor', -1] });
+}
+
+// ---------------------------------------------------------------- FORNECEDORES
+const RE_FOLHA = /FOLHA DE PAGAMENTO|^INSS$|INSTITUTO NACIONAL DO SEGURO|RECEITA FEDERAL|FGTS|PASEP|PREVID|SECRETARIA DA RECEITA|MINISTERIO DA FAZENDA|IRRF|SINDICATO|CONSIGNA/i;
+function fornecedores(app, E) {
+  const D = E.despesa; if (!D) return;
+  avisoDefasado(app, D);
+  const top = D.fornecedores.top;
+  const sem = top.filter((f) => !RE_FOLHA.test(f.nome));
+  const s10 = sem.slice(0, 10).reduce((a, f) => a + f.empenhado, 0), tot = sem.reduce((a, f) => a + f.empenhado, 0);
+  app.insertAdjacentHTML('beforeend', `<div class="grid kpis">
+    ${kpi('Credores no ano', fN.format(D.fornecedores.quantidade), 'pessoas e empresas com empenho')}
+    ${kpi('Peso dos 10 maiores', fpct(pct(s10, D.total.empenhado)), `do empenhado, sem folha e encargos (${brlC(s10)})`)}
+  </div><div class="grid g2">
+    ${card('', 'Maiores fornecedores', 'Empenhado no ano, sem folha de pagamento, INSS e outros encargos.', barras(sem.slice(0, 15).map((f) => ({ nome: f.nome, valor: f.empenhado, tip: `<b>${esc(f.nome)}</b>${esc(f.doc)}<br>Empenhado: ${brl(f.empenhado)}<br>Liquidado: ${brl(f.liquidado)}<br>Pago: ${brl(f.pago)}<br>Lançamentos: ${fN.format(f.n)}` }))))}
+    ${card('', 'Todos os credores', `Os ${top.length} maiores credores do ano.`, '<div id="tfo"></div>')}
+  </div>`);
+  tabela('tfo', {
+    colunas: [{ k: 'nome', t: 'Credor', f: (v, x) => `${esc(v)}<div class="sm">${esc(x.doc)}</div>` }, { k: 'n', t: 'Lanç.', n: true, f: (v) => fN.format(v) }, valCol('empenhado', 'Empenhado'), valCol('pago', 'Pago')],
+    linhas: top, pagina: 20, ordem: ['empenhado', -1],
+    extraFiltro: { html: '<label class="chk"><input type="checkbox" checked> Ocultar folha e encargos</label>', fn: (x, box) => !(box.querySelector('.chk input').checked && RE_FOLHA.test(x.nome)) },
+  });
+}
+
+// ---------------------------------------------------------------- LICITAÇÕES E CONTRATOS
+function licitacoes(app, E) {
+  const L = E.licitacoes, C = E.contratos;
+  avisoDefasado(app, L, C);
+  let k = '';
+  if (L) k += kpi('Licitações no ano', fN.format(L.quantidade), `${brlC(L.valor)} em valor informado`);
+  if (C) k += kpi('Contratos no ano', fN.format(C.quantidade), brlC(C.valor));
+  if (C) k += kpi('Contratos vencendo', fN.format(C.vencendo.length), 'nos próximos 60 dias');
+  app.insertAdjacentHTML('beforeend', `<div class="grid kpis">${k}</div>`);
+  const mod = (rows) => barras(rows.slice(0, 10).map((m) => ({ nome: titulo(m.nome), valor: m.valor, extra: `${fN.format(m.n)}×`, tip: `<b>${esc(titulo(m.nome))}</b>${fN.format(m.n)} registro(s)<br>${brl(m.valor)}` })));
+  app.insertAdjacentHTML('beforeend', `<div class="grid g2">
+    ${L ? card('', 'Licitações por modalidade', 'Valor informado no portal e quantidade.', mod(L.porModalidade)) : ''}
+    ${C ? card('', 'Contratos por modalidade', 'Valor contratado no ano e quantidade.', mod(C.porModalidade)) : ''}
+  </div>
+  ${C ? `<div class="mt">${card('', 'Contratos que vencem nos próximos 60 dias', 'Contratos ativos (de qualquer ano) com fim da vigência até 60 dias a partir de hoje. Bom para acompanhar aditivos e prorrogações.', '<div id="tvc"></div>')}</div>` : ''}
+  ${C ? `<div class="mt">${card('', 'Contratos do ano', '', '<div id="tct"></div>')}</div>` : ''}
+  ${L ? `<div class="mt">${card('', 'Licitações do ano', '', '<div id="tli"></div>')}</div>` : ''}`);
+  const cc = [{ k: 'numero', t: 'Contrato', f: (v, x) => `${esc(v)}<div class="sm">${esc(titulo(x.modalidade || x.fundamento))}</div>` }, { k: 'fornecedor', t: 'Fornecedor', f: (v, x) => `${esc(v)}<div class="sm">${esc(x.doc)}</div>` }, { k: 'objeto', t: 'Objeto' }, { k: 'assinatura', t: 'Assinatura', f: dBR }, { k: 'fim', t: 'Vigência até', f: dBR }, valCol('valor', 'Valor')];
+  if (C) { tabela('tvc', { colunas: cc, linhas: C.vencendo, pagina: 15, ordem: ['fim', 1] }); tabela('tct', { colunas: cc, linhas: C.lista, pagina: 20 }); }
+  if (L) tabela('tli', { colunas: [{ k: 'data', t: 'Data', f: dBR }, { k: 'processo', t: 'Processo', f: (v, x) => `${esc(v)}<div class="sm">${esc(titulo(x.modalidade))}${x.registroPreco ? ' · registro de preços' : ''}${x.carona ? ' · adesão' : ''}</div>` }, { k: 'objeto', t: 'Objeto' }, { k: 'situacao', t: 'Situação' }, valCol('valor', 'Valor')], linhas: L.lista, pagina: 20 });
+}
+
+// ---------------------------------------------------------------- DIÁRIAS
+function diarias(app, E) {
+  const G = E.diarias; if (!G) return;
+  avisoDefasado(app, G);
+  app.insertAdjacentHTML('beforeend', `<div class="grid kpis">
+    ${kpi('Diárias pagas no ano', brlC(G.total), `${fN.format(G.quantidade)} pagamentos`)}
+    ${kpi('Valor médio', brlC(G.quantidade ? G.total / G.quantidade : 0), 'por pagamento')}
+  </div><div class="grid g2">
+    ${card('', 'Por órgão', '', barras(G.porOrgao.slice(0, 12).map((o) => ({ nome: titulo(o.nome), valor: o.valor, extra: `${fN.format(o.n)}×` }))))}
+    ${card('', 'Quem mais recebeu', 'Os 15 maiores valores somados no ano.', barras(G.porFavorecido.slice(0, 15).map((o) => ({ nome: o.nome, valor: o.valor, extra: `${fN.format(o.n)}×` }))))}
+  </div><div class="mt">${card('', 'Pagamentos de diárias', 'Os mais recentes primeiro.', '<div id="tdi"></div>')}</div>`);
+  tabela('tdi', { colunas: [{ k: 'data', t: 'Data', f: dBR }, { k: 'favorecido', t: 'Favorecido', f: (v, x) => `${esc(v)}<div class="sm">${esc(titulo(x.orgao))}</div>` }, { k: 'descricao', t: 'Motivo' }, valCol('valor', 'Valor')], linhas: G.lista, pagina: 20 });
+}
+
+// ---------------------------------------------------------------- LRF
+function lrf(app) {
+  const L = P.lrf;
+  if (!L) return app.insertAdjacentHTML('beforeend', '<p>Sem dados do SICONFI.</p>');
+  const rg = L.rgf, u = rg[rg.length - 1];
+  const rot = (r) => `${r.periodo}º ${r.periodicidade === 'Q' ? 'quad' : 'sem'}/${String(r.exercicio).slice(2)}`;
+  let k = '';
+  if (u) {
+    const st = u.dtpPct >= u.limiteMaxPct ? ['critico', 'Acima do limite máximo'] : u.dtpPct >= u.limitePrudPct ? ['serio', 'Acima do prudencial'] : u.dtpPct >= u.limiteAlertaPct ? ['alerta', 'Acima do limite de alerta'] : ['bom', 'Abaixo do limite de alerta'];
+    k += kpi('Pessoal do Executivo', fpct(u.dtpPct) + ' da RCL', status(st[0], st[1]), `<b>RGF ${rot(u)}</b>Despesa total com pessoal: ${brl(u.dtp)}<br>RCL ajustada: ${brl(u.rclAjustada)}`);
+    k += kpi('Folga até o alerta', fpct(u.limiteAlertaPct - u.dtpPct) + ' p.p.', `≈ ${brlC(((u.limiteAlertaPct - u.dtpPct) / 100) * u.rclAjustada)} por ano`);
+    k += kpi('Receita corrente líquida', brlC(u.rcl), `últimos 12 meses, RGF ${rot(u)}`);
+    if (u.dclPct != null) k += kpi('Dívida consolidada líquida', fpct(u.dclPct) + ' da RCL', u.dclPct < 0 ? 'Negativa: disponibilidades maiores que a dívida' : 'Limite do Senado: 120%');
+  }
+  const uc = L.rgfCamara[L.rgfCamara.length - 1];
+  if (uc) k += kpi('Pessoal da Câmara', fpct(uc.dtpPct) + ' da RCL', `limite máximo ${fpct(uc.limiteMaxPct)} · RGF ${rot(uc)}`);
+  app.insertAdjacentHTML('beforeend', `<div class="grid kpis">${k}</div>`);
+  if (L.pendencias && L.pendencias.length) app.insertAdjacentHTML('beforeend', `<div class="alert">⚠ <b>Relatórios com prazo vencido que não aparecem no SICONFI:</b> ${L.pendencias.map((p) => `${esc(p.relatorio)} (prazo ${dBR(p.prazo)})`).join('; ')}.</div>`);
+  if (rg.length) {
+    app.insertAdjacentHTML('beforeend', `<div class="grid g2">
+      ${card('', 'Despesa com pessoal do Executivo (% da RCL)', 'Por período do RGF, com os limites da LRF (art. 20, 22 e 59).', linhas([{ nome: 'Pessoal', cor: 'var(--s1)', pontos: rg.map((r) => ({ x: rot(r), y: r.dtpPct })) }], { refs: [{ valor: u.limiteAlertaPct, nome: 'Alerta' }, { valor: u.limitePrudPct, nome: 'Prudencial' }, { valor: u.limiteMaxPct, nome: 'Máximo' }], fmtEixo: (v) => fP.format(v) + '%', fmtV: fpct, minY: Math.floor(Math.min(...rg.map((r) => r.dtpPct)) - 4) }))}
+      ${card('', 'Despesa total com pessoal (R$)', 'Valor acumulado em 12 meses em cada RGF.', colunas(rg.map((r) => ({ rot: rot(r), valor: r.dtp, tip: `<b>RGF ${rot(r)}</b>Pessoal: ${brl(r.dtp)}<br>RCL ajustada: ${brl(r.rclAjustada)}<br>${fpct(r.dtpPct)} da RCL` }))))}
+    </div>`);
+  }
+  const rr = L.rreo;
+  if (rr) {
+    app.insertAdjacentHTML('beforeend', `<div class="mt">${card('', `RREO – ${rr.bimestre}º bimestre de ${rr.exercicio} (consolidado)`, 'Números oficiais enviados ao Tesouro, com Prefeitura e SAAE somados. Podem diferir do portal, que é atualizado diariamente.', `<div class="grid kpis" style="margin:0">
+      ${kpi('Receita realizada', brlC(rr.receitaRealizada), `${fpct(pct(rr.receitaRealizada, rr.receitaPrevista))} da previsão (${brlC(rr.receitaPrevista)})`)}
+      ${kpi('Despesa empenhada', brlC(rr.despesaEmpenhada), `${fpct(pct(rr.despesaEmpenhada, rr.despesaDotacao))} da dotação (${brlC(rr.despesaDotacao)})`)}
+      ${kpi('Despesa liquidada', brlC(rr.despesaLiquidada), '')}
+      ${rr.saudeEmpenhada ? kpi('Função Saúde', brlC(rr.saudeEmpenhada), 'empenhado até o bimestre') : ''}
+      ${rr.educacaoEmpenhada ? kpi('Função Educação', brlC(rr.educacaoEmpenhada), 'empenhado até o bimestre') : ''}
+    </div><p class="desc" style="margin-top:10px">O percentual mínimo em saúde (15%) e em educação (25%) é apurado no SIOPS e no SIOPE, não no RREO simplificado.</p>`)}</div>`);
+  }
+  // transferências e emendas
+  const T = P.transferencias;
+  const T2 = (T || []).filter((t) => t.previsto || t.repasse || t.devolucao);
+  if (T2.length) {
+    const prev = T2.reduce((a, t) => a + t.previsto, 0), rep = T2.reduce((a, t) => a + t.repasse, 0);
+    app.insertAdjacentHTML('beforeend', `${P.emendas ? `<div class="mt">${card('', 'Emendas parlamentares impositivas (CF, art. 166-A)', 'Transferências especiais recebidas pelo Município e quanto já foi gasto.', '<div id="tem"></div>')}</div>` : ''}
+      <div class="mt">${card('', 'Repasses da Prefeitura a outras entidades', `Total repassado no ano: ${brl(rep)} (previsto ${brl(prev)}). Inclui o duodécimo da Câmara.`, '<div id="ttr"></div>')}</div>`);
+    tabela('ttr', { colunas: [{ k: 'mes', t: 'Mês', f: (v) => MESES[v - 1] }, { k: 'recebedora', t: 'Recebedora', f: (v) => esc(titulo(v)) }, valCol('previsto', 'Previsto'), valCol('repasse', 'Repassado'), { k: 'data', t: 'Data', f: dBR }], linhas: T2, busca: false, pagina: 12 });
+    if (P.emendas) tabela('tem', { colunas: [{ k: 'tipo', t: 'Origem' }, valCol('recebido', 'Recebido'), valCol('rendimentos', 'Rendimentos'), valCol('empenhado', 'Empenhado'), valCol('pago', 'Pago')], linhas: P.emendas, busca: false });
+  }
+  app.insertAdjacentHTML('beforeend', `<div class="mt">${card('', 'Entregas ao SICONFI e prazos legais', 'RREO: até 30 dias após o bimestre. RGF: até 30 dias após o semestre (Paraisópolis optou pela periodicidade semestral, art. 63 da LRF). Balanço anual (DCA): até 30 de abril do ano seguinte. A data é a do status no SICONFI.', '<div id="ten"></div>')}</div>`);
+  const stE = (s, x) => s === 'No prazo' ? status('bom', s) : s === 'Atrasado' ? status('serio', `Atrasado ${x.atraso} dia${x.atraso === 1 ? '' : 's'}`) : s === 'Não entregue' ? status('critico', s) : s === 'Prazo aberto' ? status('neutro', s) : esc(s);
+  tabela('ten', { colunas: [{ k: 'exercicio', t: 'Ano' }, { k: 'relatorio', t: 'Relatório', f: (v, x) => `${esc(v)}<div class="sm">${x.periodicidade === 'A' ? 'anual' : x.periodo + 'º '}${({ B: 'bimestre', S: 'semestre', Q: 'quadrimestre' })[x.periodicidade] || ''}</div>` }, { k: 'instituicao', t: 'Órgão', f: (v) => esc(String(v).replace(/ de Paraisópolis - MG/, '')) }, { k: 'prazo', t: 'Prazo', f: dBR }, { k: 'data', t: 'Entregue em', f: dBR }, { k: 'situacao', t: 'Situação', f: stE }], linhas: L.entregas, pagina: 25 });
+}
+
+// ---------------------------------------------------------------- SOBRE
+function sobre(app) {
+  const fs = Object.entries(P.fontes || {});
+  app.insertAdjacentHTML('beforeend', `<div class="grid g2">
+  ${card('', 'De onde vêm os números', '', `<p>O painel é atualizado automaticamente todos os dias pela manhã. Um programa consulta os <b>dados abertos</b> de duas fontes oficiais e públicas:</p>
+    <ul><li><a href="https://portal.sgpcloud.net:9116/transparencia/" target="_blank" rel="noopener">Portal da Transparência de Paraisópolis</a>: receitas, despesas (empenho por empenho), licitações, contratos, diárias, restos a pagar e repasses. Cobre a Prefeitura e o SAAE.</li>
+    <li><a href="https://siconfi.tesouro.gov.br/" target="_blank" rel="noopener">SICONFI – Tesouro Nacional</a>: RREO, RGF, Balanço Anual e datas de entrega.</li></ul>
+    <p>A Câmara Municipal não publica seus gastos nesse portal. Dela aparecem aqui o repasse do duodécimo e os números do RGF.</p>`)}
+  ${card('', 'Como ler', '', `<ul>
+    <li><b>Empenhado</b>: valor reservado no orçamento para uma despesa. <b>Liquidado</b>: o serviço ou produto foi entregue e conferido. <b>Pago</b>: o dinheiro saiu.</li>
+    <li>Os totais de despesa já descontam as anulações de empenho.</li>
+    <li>A receita arrecadada já desconta as deduções destinadas ao FUNDEB.</li>
+    <li>Os dados refletem o que estava lançado no momento da consulta. A Prefeitura pode corrigir lançamentos depois.</li>
+    <li>Este painel não substitui documentos oficiais. Para fins formais, consulte as fontes acima.</li></ul>`)}
+  </div><div class="mt">${card('', 'Situação da última coleta', `Feita em ${new Date(P.geradoEm).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.`, `<div class="tw"><table><thead><tr><th>Fonte</th><th>Situação</th><th class="n">Registros</th></tr></thead><tbody>${fs.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.ok ? status('bom', 'ok') : status('critico', v.erro || 'falhou')}</td><td class="n">${v.linhas != null ? fN.format(v.linhas) : (v.relatorios != null ? fN.format(v.relatorios) + ' rel.' : '')}</td></tr>`).join('')}</tbody></table></div>`)}</div>`);
+}
+
+// ---------------------------------------------------------------- início
+async function iniciar() {
+  lerHash(); montarAbas();
+  try {
+    const [p, h] = await Promise.all([
+      fetch('data/painel.json', { cache: 'no-cache' }).then((r) => r.json()),
+      fetch('data/historico.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+    ]);
+    P = p; H = h;
+  } catch (e) {
+    document.getElementById('app').innerHTML = '<div class="loading">Os dados ainda não foram gerados. Volte depois da primeira atualização automática.</div>';
+    return;
+  }
+  const quando = new Date(P.geradoEm).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
+  const falhas = Object.values(P.fontes || {}).filter((v) => !v.ok).length;
+  document.getElementById('sub').innerHTML = `Exercício ${P.exercicio} · atualizado em ${quando}${falhas ? ` · ${status('alerta', falhas + ' fonte(s) com falha')}` : ''}${P.ultimaTentativa ? ` · ${status('alerta', 'última tentativa falhou')}` : ''}`;
+  document.getElementById('foot').innerHTML = `Dados abertos do <a href="https://portal.sgpcloud.net:9116/transparencia/" target="_blank" rel="noopener">Portal da Transparência de Paraisópolis</a> e do <a href="https://siconfi.tesouro.gov.br/" target="_blank" rel="noopener">SICONFI</a>. Painel independente feito a partir de dados abertos.`;
+  render();
+}
+window.addEventListener('hashchange', () => { lerHash(); if (P) render(); });
+iniciar();
+</script>
+</body>
+</html>
