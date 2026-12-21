@@ -367,3 +367,42 @@ export function agregar(raw, anterior) {
   }
   return { painel, chaves: novos };
 }
+
+// ------------------------------------------------------------------ RESUMO PARA O WIDGET (poucos KB)
+export function resumir(p) {
+  const ent = (e) => {
+    if (!e || !e.despesa || !e.receita) return null;
+    const d = e.despesa, r = e.receita;
+    const nov = e.novidades;
+    const soNovos = !!(nov && nov.quantidade);
+    const itens = (soNovos ? nov.lista : d.recentes || []).slice(0, 12).map((x) => ({
+      data: x.data, numero: x.numero, tipo: x.tipo, fornecedor: corta(x.fornecedor, 60), valor: x.valor,
+      historico: corta(x.historico, 90), unidade: corta(x.unidade, 50),
+    }));
+    return {
+      arrecadado: r.total.arrecadado, previsto: r.total.previsto,
+      empenhado: d.total.empenhado, dotacao: d.total.dotAtualizada, liquidado: d.total.liquidado, pago: d.total.pago,
+      ultimaData: d.ultimaData,
+      mensal: (d.mensal || []).map((m) => m.empenhado),
+      novos: nov ? { quantidade: nov.quantidade, valor: nov.valor, desde: nov.desde } : null,
+      itens, itensSaoNovos: soNovos,
+      vencendo: e.contratos ? e.contratos.vencendo.length : null,
+    };
+  };
+  const rg = p.lrf && p.lrf.rgf ? p.lrf.rgf : [];
+  const u = rg[rg.length - 1];
+  const rot = (x) => `${x.periodo}º ${x.periodicidade === 'Q' ? 'quad' : 'sem'}/${String(x.exercicio).slice(2)}`;
+  return {
+    geradoEm: p.geradoEm,
+    exercicio: p.exercicio,
+    painel: 'https://gamalielmedeiros.github.io/painel-contas-paraisopolis/',
+    pm: ent(p.entidades['1']),
+    saae: ent(p.entidades['2']),
+    lrf: u ? {
+      dtpPct: u.dtpPct, alerta: u.limiteAlertaPct, prudencial: u.limitePrudPct, maximo: u.limiteMaxPct, periodo: rot(u),
+      serie: rg.map((x) => ({ rot: rot(x), pct: x.dtpPct })),
+      atrasos: (p.lrf.entregas || []).filter((x) => x.situacao === 'Atrasado' && Number(x.exercicio) >= p.exercicio - 1).length,
+      pendencias: (p.lrf.pendencias || []).length,
+    } : null,
+  };
+}

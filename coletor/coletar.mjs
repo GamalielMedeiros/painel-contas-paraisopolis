@@ -6,7 +6,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { agregar } from './agregar.mjs';
+import { agregar, resumir } from './agregar.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORTAL = 'https://portal.sgpcloud.net:9116/transparencia/VersaoJson/';
@@ -209,6 +209,7 @@ async function principal() {
     process.exit(1);
   }
   await gravar(arqPainel, painel);
+  await gravar(join(RAIZ, 'docs', 'data', 'resumo.json'), resumir(painel));
   await gravar(arqHist, h2);
   console.log(`\nPainel atualizado. Seções mantidas do dia anterior: ${falhasPortal}.`);
   if (tudoFalhou) process.exit(1);
