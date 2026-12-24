@@ -245,14 +245,14 @@ const card = (id, titulo, desc, corpo = '') => `<div class="card" id="${id || ''
 const valCol = (k, t) => ({ k, t, n: true, f: (v) => brl(v) });
 
 // ---------------------------------------------------------------- estado
-const ABAS = [['geral', 'Visão geral'], ['receitas', 'Receitas'], ['despesas', 'Despesas'], ['fornecedores', 'Fornecedores'], ['licitacoes', 'Licitações e contratos'], ['diarias', 'Diárias'], ['lrf', 'LRF e prazos'], ['sobre', 'Sobre os dados']];
+const ABAS = [['geral', 'Visão geral'], ['receitas', 'Receitas'], ['despesas', 'Despesas'], ['fornecedores', 'Fornecedores'], ['licitacoes', 'Licitações e contratos'], ['diarias', 'Diárias'], ['lrf', 'LRF e prazos'], ['sobre', 'Sobre os dados'], ['gestao', 'Gestão por departamento']];
 let P = null, H = [], ENT = '1', ABA = 'geral';
-const lerHash = () => { const m = location.hash.match(/#(\w+)(?:\/(\d))?/); if (m) { if (ABAS.some((a) => a[0] === m[1])) ABA = m[1]; if (m[2]) ENT = m[2]; } };
+const lerHash = () => { const m = location.hash.match(/#(\w+)(?:\/(\d))?/); if (m) { if (ABAS.some((a) => a[0] === m[1] && a[0] !== 'gestao')) ABA = m[1]; if (m[2]) ENT = m[2]; } };
 
 function montarAbas() {
   const t = document.getElementById('tabs');
   t.innerHTML = ABAS.map(([k, n]) => `<button role="tab" data-aba="${k}" aria-selected="${k === ABA}">${n}</button>`).join('');
-  t.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; ABA = b.dataset.aba; location.hash = `${ABA}/${ENT}`; render(); };
+  t.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.aba === 'gestao') { location.href = 'gestao.html#geral/' + ENT; return; } ABA = b.dataset.aba; location.hash = `${ABA}/${ENT}`; render(); };
   document.getElementById('seg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; ENT = b.dataset.ent; location.hash = `${ABA}/${ENT}`; render(); };
 }
 

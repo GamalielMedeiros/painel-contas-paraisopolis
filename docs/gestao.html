@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão por departamento – Paraisópolis</title>
+<meta name="robots" content="noindex">
+<style>
+:root {
+  color-scheme: light;
+  --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --s1: #257de0; --track: #e3ebf5;
+  --good: #0aac23; --good-ink: #006c10; --warn: #fbb315; --warn-ink: #8a5a00; --serious: #f18a59; --crit: #dc3c3d; --crit-ink: #b42324;
+  --wash: rgba(37,125,224,0.08); --mute: #9c9c9c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --s1: #338ced; --track: #26313d;
+    --good: #0aac23; --good-ink: #53c556; --warn-ink: #fbc54a; --crit-ink: #f07070; --wash: rgba(51,140,237,0.12); --mute: #666666;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--plane); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--s1); }
+header.top { background: var(--surface); border-bottom: 1px solid var(--border); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+.top .wrap { padding-top: 14px; padding-bottom: 12px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.voltar { font-size: 13px; text-decoration: none; display: inline-block; margin-bottom: 4px; }
+h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: -0.01em; }
+.sub { color: var(--ink-2); font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--ink); padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--s1); color: #fff; }
+nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border); }
+nav.tabs .wrap { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+nav.tabs button { flex: none; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 14px; padding: 11px 12px; cursor: pointer; border-bottom: 2px solid transparent; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--s1); font-weight: 600; }
+main { padding: 18px 0 40px; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 14px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.card .desc { color: var(--ink-2); font-size: 13px; margin: 0 0 12px; }
+.card .hd { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.kpi .lbl { color: var(--ink-2); font-size: 13px; }
+.kpi .val { font-size: 24px; font-weight: 600; margin: 2px 0; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.kpi .det { font-size: 13px; color: var(--ink-2); }
+.mt { margin-top: 14px; }
+.aviso { border-left: 3px solid var(--s1); padding: 10px 12px; background: var(--surface); border-radius: 6px; margin-bottom: 14px; font-size: 14px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.st { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--border); white-space: nowrap; }
+.st i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--c); }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 12.5px; white-space: nowrap; }
+th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td .sm, .sm { color: var(--ink-2); font-size: 12.5px; }
+tr.cl { cursor: pointer; }
+tr.cl:hover td { background: var(--wash); }
+.btn { font: inherit; font-size: 14px; border-radius: 8px; padding: 7px 14px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--ink); white-space: nowrap; }
+.btn.pri { background: var(--s1); border-color: var(--s1); color: #fff; }
+.btn.perigo { color: var(--crit-ink); }
+.btn.mini { font-size: 13px; padding: 4px 10px; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+input, select, textarea { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--plane); color: var(--ink); min-width: 0; }
+textarea { width: 100%; min-height: 64px; resize: vertical; }
+label.chk { font-size: 13.5px; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; }
+.bar { position: relative; height: 10px; background: var(--track); border-radius: 0 4px 4px 0; min-width: 60px; }
+.bar b { position: absolute; inset: 0 auto 0 0; background: var(--s1); border-radius: 0 4px 4px 0; }
+.bar.ok b { background: var(--good); }
+.cell-bar { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; min-width: 150px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12.5px; padding: 2px 8px; border-radius: 99px; background: var(--wash); color: var(--ink); white-space: nowrap; }
+.vazio { color: var(--ink-2); font-size: 14px; padding: 14px 0 4px; }
+.cnt { color: var(--ink-2); font-size: 13px; }
+.selDep { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.selDep select { font-size: 15px; font-weight: 600; max-width: 100%; }
+/* diálogo */
+dialog { border: 1px solid var(--border); border-radius: 12px; padding: 0; background: var(--surface); color: var(--ink); width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+dialog form { display: flex; flex-direction: column; max-height: calc(100vh - 34px); }
+.dh { padding: 16px 18px 8px; } .dh h3 { margin: 0; font-size: 17px; } .dh p { margin: 4px 0 0; color: var(--ink-2); font-size: 13px; }
+.db { padding: 6px 18px 12px; overflow-y: auto; display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+.db .full { grid-column: 1 / -1; }
+.db > label > span, .db > div > span.sm { display: block; font-size: 12.5px; color: var(--ink-2); margin-bottom: 3px; }
+.db > label input, .db > label select { width: 100%; }
+.df { padding: 12px 18px 16px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.df .esq { margin-right: auto; }
+.picker { border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+.picker input[type=search] { width: 100%; margin-bottom: 6px; }
+.plist { max-height: 180px; overflow-y: auto; display: grid; gap: 2px; }
+.plist label input { width: auto; flex: none; margin-top: 3px; }
+.plist label { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; padding: 3px 4px; border-radius: 6px; cursor: pointer; }
+.plist label:hover { background: var(--wash); }
+.erro { color: var(--crit-ink); font-size: 13px; grid-column: 1 / -1; min-height: 0; }
+.ro { font-size: 14px; padding: 7px 0; }
+footer { color: var(--ink-2); font-size: 12.5px; padding: 18px 0 30px; border-top: 1px solid var(--border); }
+.loading { padding: 60px 0; text-align: center; color: var(--ink-2); }
+@media (max-width: 560px) { .db { grid-template-columns: 1fr; } .kpi .val { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div>
+    <a class="voltar" href="./">← Contas públicas</a>
+    <h1>Gestão por departamento</h1>
+    <div class="sub" id="sub">Simulação. O que você preencher fica salvo só neste navegador.</div>
+  </div>
+  <div class="seg" role="group" aria-label="Entidade" id="seg">
+    <button data-ent="1" aria-pressed="true">Prefeitura</button>
+    <button data-ent="2" aria-pressed="false">SAAE</button>
+    <button data-ent="all" aria-pressed="false">Prefeitura e SAAE</button>
+  </div>
+</div></header>
+<nav class="tabs" aria-label="Seções"><div class="wrap" id="tabs"></div></nav>
+<main><div class="wrap" id="app"><div class="loading">Carregando…</div></div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script>
+'use strict';
+// ------------------------------------------------------------ formatação
+const fN = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+const fP = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+function brlC(v) {
+  if (v == null || isNaN(v)) return '—';
+  const a = Math.abs(v), s = v < 0 ? '−' : '';
+  if (a >= 1e6) return `${s}R$ ${fP.format(a / 1e6)} mi`;
+  if (a >= 1e3) return `${s}R$ ${new Intl.NumberFormat('pt-BR').format(Math.round(a / 1e3))} mil`;
+  return `${s}R$ ${new Intl.NumberFormat('pt-BR').format(Math.round(a))}`;
+}
+const dBR = (iso) => iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sem = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const num = (s) => { if (s == null) return null; const t = String(s).trim().replace(/\s/g, '').replace('%', '').replace(',', '.'); if (t === '') return null; const v = Number(t); return isFinite(v) ? v : null; };
+const hojeISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const dias = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(hojeISO() + 'T12:00:00')) / 864e5);
+const uid = (p) => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const fmtVal = (v, u) => v == null ? '—' : `${fN.format(v)}${u === '%' || u === '% da RCL' ? '%' : u ? ' ' + u : ''}`;
+
+// ------------------------------------------------------------ dados do usuário
+const CHAVE = 'gestao-paraisopolis-v1';
+const vazio = () => ({ versao: 1, oficiais: {}, metas: [], projetos: [], pessoas: [], salvoEm: null });
+let U = vazio();
+try { const t = localStorage.getItem(CHAVE); if (t) U = Object.assign(vazio(), JSON.parse(t)); } catch (e) { /* sem armazenamento */ }
+let podeSalvar = true;
+function salvar() {
+  U.salvoEm = new Date().toISOString();
+  try { localStorage.setItem(CHAVE, JSON.stringify(U)); podeSalvar = true; } catch (e) { podeSalvar = false; }
+  rodape();
+}
+
+// ------------------------------------------------------------ estado
+let BASE, PAINEL, ENT = '1', ABA = 'geral', DEP = null;
+let filtroEquipe = { dep: '', q: '', livres: false, mostrar: 150 };
+const ABAS = [['geral', 'Visão geral'], ['dep', 'Departamentos'], ['equipe', 'Equipe'], ['dados', 'Seus dados']];
+
+const depsEscopo = () => BASE.departamentos.filter((d) => ENT === 'all' || d.ent === ENT);
+const depNome = (c) => (BASE.departamentos.find((d) => d.cod === c) || {}).nome || c;
+const depEnt = (c) => (BASE.departamentos.find((d) => d.cod === c) || {}).ent;
+const noEscopo = (deps) => deps.some((c) => ENT === 'all' || depEnt(c) === ENT);
+
+// ------------------------------------------------------------ valores automáticos (painel de contas)
+function porOrgao(cod) {
+  const e = PAINEL && PAINEL.entidades[depEnt(cod)];
+  return e ? (e.despesa.porOrgao || []).find((o) => o.codigo === cod) : null;
+}
+const RX_PESSOAL = /^(Vencimentos|Contratação por Tempo|Obrigações Patronais|Aposentadorias|Pensões|Outras Despesas Variáveis)/i;
+function pessoalEnt(ent) {
+  const e = PAINEL && PAINEL.entidades[ent];
+  if (!e) return null;
+  return (e.despesa.porNatureza || []).filter((n) => RX_PESSOAL.test(n.nome)).reduce((s, n) => s + n.empenhado, 0);
+}
+function auto(chave) {
+  if (!PAINEL) return null;
+  if (chave === 'dtp') {
+    const r = (PAINEL.lrf.rgf || []).slice(-1)[0];
+    return r ? { v: r.dtpPct, data: `RGF ${r.periodo}º semestre/${r.exercicio}` } : null;
+  }
+  if (chave === 'prazos') {
+    const ano = PAINEL.exercicio;
+    const l = (PAINEL.lrf.entregas || []).filter((x) => /Prefeitura/.test(x.instituicao) && x.exercicio === ano);
+    return { v: l.filter((x) => x.situacao === 'Atrasado').length, data: `${l.length} entregas de ${ano} no SICONFI` };
+  }
+  if (chave === 'execSAAE') {
+    const t = PAINEL.entidades['2'].despesa.total;
+    return { v: Math.round((t.empenhado / t.dotAtualizada) * 1000) / 10, data: `portal, até ${dBR(PAINEL.entidades['2'].despesa.ultimaData)}` };
+  }
+  return null;
+}
+
+// ------------------------------------------------------------ pessoas
+let PESSOAS = new Map();
+function montarPessoas() {
+  PESSOAS = new Map();
+  BASE.servidores.forEach((p) => PESSOAS.set(p.id, p));
+  U.pessoas.forEach((p) => PESSOAS.set(p.id, Object.assign({ vinculo: 'Incluída por você', setor: '' }, p)));
+}
+const nomeP = (id) => (PESSOAS.get(id) || {}).nome || '(pessoa removida)';
+const pessoasDoDep = (cod) => [...PESSOAS.values()].filter((p) => p.dep === cod).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+// ------------------------------------------------------------ metas
+function oficial(m) {
+  const o = U.oficiais[m.id] || {};
+  const a = m.auto ? auto(m.auto) : null;
+  return {
+    ...m, oficial: true, temAuto: !!m.auto,
+    alvo: o.alvo != null ? o.alvo : m.alvo, prazo: o.prazo || m.prazo,
+    atual: a ? a.v : (o.atual ?? null), atualData: a ? a.data : (o.data || ''),
+    responsaveis: o.responsaveis || [], nota: o.nota || '', tipo: (o.responsaveis || []).length > 1 ? 'coletiva' : 'individual',
+  };
+}
+function propria(m) { return { ...m, oficial: false, deps: [m.dep], ent: depEnt(m.dep), atualData: m.data || '' }; }
+function todasMetas() { return BASE.metas.map(oficial).concat(U.metas.map(propria)); }
+
+const SIT = {
+  ok: ['Atingida', 'var(--good)'], andamento: ['Em andamento', 'var(--s1)'], risco: ['Vence em 90 dias', 'var(--warn)'],
+  atrasada: ['Atrasada', 'var(--crit)'], pendente: ['Pendente', 'var(--serious)'], semdado: ['Sem dado', 'var(--mute)'], semalvo: ['Sem alvo', 'var(--mute)'],
+};
+function situacao(m) {
+  const venc = m.prazo ? dias(m.prazo) : null;
+  if (m.sentido === 'feito') {
+    if (m.atual === 1) return 'ok';
+    if (m.atual == null) return venc != null && venc < 0 ? 'atrasada' : 'semdado';
+    return venc != null && venc < 0 ? 'atrasada' : venc != null && venc <= 90 ? 'risco' : 'pendente';
+  }
+  if (m.atual == null) return venc != null && venc < 0 ? 'atrasada' : 'semdado';
+  if (m.alvo == null) return 'semalvo';
+  const ok = m.sentido === 'max' ? m.atual <= m.alvo : m.atual >= m.alvo;
+  if (ok) return 'ok';
+  if (venc != null && venc < 0) return 'atrasada';
+  if (venc != null && venc <= 90) return 'risco';
+  return 'andamento';
+}
+const stTag = (k) => `<span class="st" style="--c:${SIT[k][1]}"><i></i>${SIT[k][0]}</span>`;
+function txtAtual(m) {
+  if (m.sentido === 'feito') return m.atual === 1 ? 'Sim' : m.atual === 0 ? 'Não' : '—';
+  return fmtVal(m.atual, m.unidade);
+}
+function txtAlvo(m) {
+  if (m.sentido === 'feito') return 'Cumprir';
+  if (m.alvo == null) return '—';
+  return (m.sentido === 'max' ? 'até ' : 'pelo menos ') + fmtVal(m.alvo, m.unidade);
+}
+const txtResp = (ids) => ids.length ? ids.map(nomeP).map(esc).join(', ') : '<span class="sm">Sem responsável</span>';
+
+// ------------------------------------------------------------ atribuições por pessoa
+function cargas() {
+  const c = new Map();
+  const add = (id, k) => { const x = c.get(id) || { metas: 0, projetos: 0 }; x[k]++; c.set(id, x); };
+  todasMetas().forEach((m) => m.responsaveis.forEach((id) => add(id, 'metas')));
+  U.projetos.forEach((p) => (p.responsaveis || []).forEach((id) => add(id, 'projetos')));
+  return c;
+}
+
+// ------------------------------------------------------------ navegação
+function lerHash() {
+  const m = location.hash.match(/^#(\w+)(?:\/(\w+))?(?:\/(\d+))?/);
+  if (!m) return;
+  if (ABAS.some((a) => a[0] === m[1])) ABA = m[1];
+  if (m[2] && ['1', '2', 'all'].includes(m[2])) ENT = m[2];
+  if (m[3]) DEP = m[3].padStart(4, '0');
+}
+const marcarHash = () => history.replaceState(null, '', `#${ABA}/${ENT}${ABA === 'dep' && DEP ? '/' + DEP : ''}`);
+function irPara(aba, dep) { ABA = aba; if (dep) DEP = dep; marcarHash(); render(); window.scrollTo(0, 0); }
+
+function render() {
+  document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.aba === ABA));
+  document.querySelectorAll('#seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.ent === ENT));
+  const ds = depsEscopo();
+  if (!DEP || !ds.some((d) => d.cod === DEP)) DEP = ds[0].cod;
+  const app = document.getElementById('app');
+  app.innerHTML = ({ geral: vGeral, dep: vDep, equipe: vEquipe, dados: vDados })[ABA]();
+  ligar(app);
+}
+
+// ------------------------------------------------------------ visão geral
+function vGeral() {
+  const metas = todasMetas().filter((m) => noEscopo(m.deps));
+  const of = metas.filter((m) => m.oficial), pr = metas.filter((m) => !m.oficial);
+  const sit = metas.map((m) => [m, situacao(m)]);
+  const venc = sit.filter(([, s]) => s === 'risco').length, atr = sit.filter(([, s]) => s === 'atrasada').length;
+  const projs = U.projetos.filter((p) => noEscopo([p.dep]));
+  const ativosProj = projs.filter((p) => p.status === 'andamento').length;
+  const ds = depsEscopo().map((d) => d.cod);
+  const pessoas = [...PESSOAS.values()].filter((p) => ds.includes(p.dep));
+  const c = cargas();
+  const livres = pessoas.filter((p) => !c.has(p.id)).length;
+  const okOf = of.filter((m) => situacao(m) === 'ok').length;
+
+  const kpi = (lbl, val, det) => `<div class="card kpi"><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="det">${det}</div></div>`;
+  let h = `<div class="aviso">Ferramenta em teste. As metas oficiais já vêm cadastradas, com a fonte de cada uma. Você registra os resultados, cria metas e projetos próprios e escolhe os responsáveis entre os servidores de cada departamento. Nada do que você preenche é publicado.</div>`;
+  h += `<div class="grid kpis">
+    ${kpi('Metas oficiais', of.length, `${okOf} atingidas`)}
+    ${kpi('Metas próprias', pr.length, pr.length ? `${pr.filter((m) => situacao(m) === 'ok').length} atingidas` : 'crie na aba Departamentos')}
+    ${kpi('Projetos', projs.length, `${ativosProj} em andamento`)}
+    ${kpi('Vencem em 90 dias', venc, 'metas ainda não atingidas')}
+    ${kpi('Atrasadas', atr, 'prazo vencido sem atingir')}
+    ${kpi('Servidores sem atribuição', livres, `de ${pessoas.length} na equipe`)}
+  </div>`;
+
+  // indicadores prioritários
+  const prio = of.filter((m) => m.ordem).sort((a, b) => a.ordem - b.ordem || a.deps[0].localeCompare(b.deps[0]));
+  h += `<div class="card"><h2>Indicadores prioritários</h2><p class="desc">Na ordem combinada: primeiro o que o painel de contas já coleta e o que traz risco legal; por último o que muda uma vez por ano. Toque numa linha para registrar o resultado.</p>
+  <div class="tw"><table><thead><tr><th class="n">Ordem</th><th>Indicador</th><th>Departamento</th><th class="n">Atual</th><th>Alvo</th><th>Prazo</th><th>Situação</th><th>Responsável</th></tr></thead><tbody>
+  ${prio.map((m) => `<tr class="cl" data-of="${m.id}"><td class="n">${m.ordem}</td><td>${esc(m.titulo)}${m.temAuto ? '<div class="sm">automático: ' + esc(m.atualData) + '</div>' : ''}</td><td>${m.deps.map(depNome).map(esc).join(' · ')}</td><td class="n">${txtAtual(m)}</td><td>${txtAlvo(m)}</td><td>${dBR(m.prazo)}</td><td>${stTag(situacao(m))}</td><td>${txtResp(m.responsaveis)}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+
+  // por departamento
+  const linhas = depsEscopo().map((d) => {
+    const o = porOrgao(d.cod);
+    const ex = o && o.dotAtualizada ? (o.empenhado / o.dotAtualizada) * 100 : null;
+    const ms = metas.filter((m) => m.deps.includes(d.cod));
+    const mo = ms.filter((m) => m.oficial);
+    const np = pessoasDoDep(d.cod).length;
+    const semResp = ms.filter((m) => !m.responsaveis.length).length;
+    const pj = projs.filter((p) => p.dep === d.cod).length;
+    return `<tr class="cl" data-dep="${d.cod}"><td>${esc(d.nome)}</td><td class="n">${np || (d.ent === '2' ? '<span class="sm">não publicado</span>' : 0)}</td>
+      <td><div class="cell-bar"><div class="bar"><b style="width:${Math.min(100, ex || 0)}%"></b></div><span class="sm">${ex == null ? '—' : fP.format(ex) + '%'}</span></div><div class="sm">${o ? brlC(o.empenhado) + ' de ' + brlC(o.dotAtualizada) : ''}</div></td>
+      <td class="n">${mo.filter((m) => situacao(m) === 'ok').length} de ${mo.length}</td><td class="n">${ms.length - mo.length}</td><td class="n">${pj}</td><td class="n">${semResp}</td></tr>`;
+  }).join('');
+  h += `<div class="card mt"><h2>Departamentos: como estão hoje</h2><p class="desc">Orçamento executado vem do Portal da Transparência (empenhado sobre a dotação atualizada). Toque num departamento para abrir.</p>
+  <div class="tw"><table><thead><tr><th>Departamento</th><th class="n">Servidores ativos</th><th>Orçamento executado</th><th class="n">Metas oficiais atingidas</th><th class="n">Metas próprias</th><th class="n">Projetos</th><th class="n">Metas sem responsável</th></tr></thead><tbody>${linhas}</tbody></table></div></div>`;
+
+  // pessoal Prefeitura x SAAE
+  const p1 = pessoalEnt('1'), p2 = pessoalEnt('2'), tot = (p1 || 0) + (p2 || 0);
+  const dtp = auto('dtp');
+  const lin = (n, v) => `<tr><td>${n}</td><td><div class="cell-bar"><div class="bar"><b style="width:${tot ? (v / tot) * 100 : 0}%"></b></div><span class="sm">${tot ? fP.format((v / tot) * 100) + '%' : '—'}</span></div></td><td class="n">${brlC(v)}</td></tr>`;
+  h += `<div class="card mt"><h2>Despesa com pessoal: Prefeitura e SAAE</h2><p class="desc">Empenhado em ${PAINEL.exercicio} em salários, contratos temporários, encargos e aposentadorias, por entidade. O limite da LRF olha os dois juntos: ${dtp ? fP.format(dtp.v) + '% da RCL no ' + esc(dtp.data) : 'sem dado'}, com alerta em 48,6%.</p>
+  <div class="tw"><table><tbody>${ENT !== '2' ? lin('Prefeitura', p1) : ''}${ENT !== '1' ? lin('SAAE', p2) : ''}${ENT === 'all' ? `<tr><td><b>Total</b></td><td></td><td class="n"><b>${brlC(tot)}</b></td></tr>` : ''}</tbody></table></div></div>`;
+  return h;
+}
+
+// ------------------------------------------------------------ departamento
+function vDep() {
+  const d = BASE.departamentos.find((x) => x.cod === DEP);
+  const o = porOrgao(DEP);
+  const pessoas = pessoasDoDep(DEP);
+  const metas = todasMetas().filter((m) => m.deps.includes(DEP));
+  const of = metas.filter((m) => m.oficial), pr = metas.filter((m) => !m.oficial);
+  const projs = U.projetos.filter((p) => p.dep === DEP);
+
+  let h = `<div class="selDep"><select id="selDep" aria-label="Departamento">${depsEscopo().map((x) => `<option value="${x.cod}" ${x.cod === DEP ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>`;
+
+  // hoje
+  const vinc = {}; pessoas.forEach((p) => { vinc[p.vinculo] = (vinc[p.vinculo] || 0) + 1; });
+  const set = {}; pessoas.forEach((p) => { if (p.setor) set[p.setor] = (set[p.setor] || 0) + 1; });
+  const ex = o && o.dotAtualizada ? (o.empenhado / o.dotAtualizada) * 100 : null;
+  h += `<div class="grid g2">
+  <div class="card"><h2>Orçamento hoje</h2><p class="desc">Portal da Transparência, ${PAINEL.exercicio}.</p>
+    ${o ? `<div class="tw"><table><tbody>
+      <tr><td>Dotação atualizada</td><td class="n">${brlC(o.dotAtualizada)}</td></tr>
+      <tr><td>Empenhado</td><td class="n">${brlC(o.empenhado)} <span class="sm">(${fP.format(ex)}%)</span></td></tr>
+      <tr><td>Pago</td><td class="n">${brlC(o.pago)}</td></tr></tbody></table></div>` : '<div class="vazio">Sem dado de orçamento para este departamento.</div>'}
+  </div>
+  <div class="card"><div class="hd"><div><h2>Equipe hoje</h2><p class="desc">${pessoas.length} pessoas${d.ent === '2' ? '. A folha do SAAE não está no portal: inclua as pessoas que você conhece.' : ', pela folha de dezembro.'}</p></div>
+    <button class="btn mini" data-acao="novaPessoa">Incluir pessoa</button></div>
+    <div class="chips">${Object.entries(vinc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="chip">${esc(k)}: ${v}</span>`).join('') || '<span class="sm">Ninguém cadastrado.</span>'}</div>
+    ${Object.keys(set).length ? `<p class="sm" style="margin:10px 0 0">${Object.entries(set).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} (${v})`).join(' · ')}</p>` : ''}
+    <p style="margin:10px 0 0"><a href="#" data-acao="verEquipe">Ver a equipe e quem já tem atribuição</a></p>
+  </div></div>`;
+
+  // metas oficiais
+  h += `<div class="card mt"><h2>Metas oficiais</h2><p class="desc">Fixadas por lei federal, estadual ou programa de governo. Toque para registrar resultado e responsáveis.</p>`;
+  h += of.length ? `<div class="tw"><table><thead><tr><th>Meta</th><th class="n">Atual</th><th>Alvo</th><th>Prazo</th><th>Situação</th><th>Responsáveis</th></tr></thead><tbody>
+    ${of.map((m) => `<tr class="cl" data-of="${m.id}"><td>${esc(m.titulo)}<div class="sm">${esc(m.exigencia)} <a href="${esc(m.url)}" target="_blank" rel="noopener" data-link>${esc(m.fonte)}</a></div></td><td class="n">${txtAtual(m)}${m.atualData ? '<div class="sm">' + esc(m.atualData) + '</div>' : ''}</td><td>${txtAlvo(m)}</td><td>${m.prazo ? dBR(m.prazo) : '<span class="sm">' + esc(m.freq) + '</span>'}</td><td>${stTag(situacao(m))}</td><td>${txtResp(m.responsaveis)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="vazio">Este departamento não tem meta numérica fixada por lei. Use as metas próprias.</div>';
+  h += `</div>`;
+
+  // metas próprias
+  h += `<div class="card mt"><div class="hd"><div><h2>Metas próprias</h2><p class="desc">As metas que você define para simular a gestão, individuais ou da equipe.</p></div><button class="btn pri" data-acao="novaMeta">Nova meta</button></div>`;
+  h += pr.length ? `<div class="tw"><table><thead><tr><th>Meta</th><th>Tipo</th><th class="n">Atual</th><th>Alvo</th><th>Prazo</th><th>Situação</th><th>Responsáveis</th></tr></thead><tbody>
+    ${pr.map((m) => `<tr class="cl" data-meta="${m.id}"><td>${esc(m.titulo)}${m.indicador ? '<div class="sm">' + esc(m.indicador) + '</div>' : ''}${m.vinculo ? '<div class="sm">Apoia: ' + esc((BASE.metas.find((x) => x.id === m.vinculo) || {}).titulo || '') + '</div>' : ''}</td><td>${m.tipo === 'coletiva' ? 'Da equipe' : 'Individual'}</td><td class="n">${txtAtual(m)}</td><td>${txtAlvo(m)}</td><td>${dBR(m.prazo)}</td><td>${stTag(situacao(m))}</td><td>${txtResp(m.responsaveis)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="vazio">Nenhuma meta própria ainda.</div>';
+  h += `</div>`;
+
+  // projetos
+  const STP = { planejado: 'Planejado', andamento: 'Em andamento', concluido: 'Concluído', suspenso: 'Suspenso' };
+  h += `<div class="card mt"><div class="hd"><div><h2>Projetos</h2><p class="desc">Ações com começo, fim e responsáveis.</p></div><button class="btn pri" data-acao="novoProjeto">Novo projeto</button></div>`;
+  h += projs.length ? `<div class="tw"><table><thead><tr><th>Projeto</th><th>Período</th><th>Andamento</th><th>Custo previsto</th><th>Responsáveis</th></tr></thead><tbody>
+    ${projs.map((p) => { const atras = p.fim && dias(p.fim) < 0 && p.status !== 'concluido'; return `<tr class="cl" data-proj="${p.id}"><td>${esc(p.nome)}${p.objetivo ? '<div class="sm">' + esc(p.objetivo) + '</div>' : ''}</td><td>${dBR(p.inicio)} a ${dBR(p.fim)}${atras ? '<div>' + stTag('atrasada') + '</div>' : ''}</td><td><div class="cell-bar"><div class="bar ${p.status === 'concluido' ? 'ok' : ''}"><b style="width:${p.progresso || 0}%"></b></div><span class="sm">${p.progresso || 0}%</span></div><div class="sm">${STP[p.status] || ''}</div></td><td class="n">${p.custo != null ? brlC(p.custo) : '—'}</td><td>${txtResp(p.responsaveis || [])}</td></tr>`; }).join('')}
+    </tbody></table></div>` : '<div class="vazio">Nenhum projeto ainda.</div>';
+  h += `</div>`;
+  return h;
+}
+
+// ------------------------------------------------------------ equipe
+function vEquipe() {
+  const ds = depsEscopo().map((d) => d.cod);
+  const c = cargas();
+  const f = filtroEquipe;
+  if (f.dep && !ds.includes(f.dep)) f.dep = '';
+  const q = sem(f.q);
+  let l = [...PESSOAS.values()].filter((p) => ds.includes(p.dep) && (!f.dep || p.dep === f.dep));
+  if (q) l = l.filter((p) => sem(p.nome + ' ' + p.cargo + ' ' + p.setor).includes(q));
+  if (f.livres) l = l.filter((p) => !c.has(p.id));
+  l.sort((a, b) => ((c.get(b.id)?.metas || 0) + (c.get(b.id)?.projetos || 0)) - ((c.get(a.id)?.metas || 0) + (c.get(a.id)?.projetos || 0)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  const total = l.length;
+  l = l.slice(0, f.mostrar);
+  let h = `<div class="card"><h2>Equipe e atribuições</h2><p class="desc">Servidores ativos pela folha de dezembro de 2026, com quantas metas e projetos cada um tem nesta simulação. Mostra onde falta gente e quem está sobrecarregado.</p>
+  <div class="tools">
+    <select id="fDep" aria-label="Departamento"><option value="">Todos os departamentos</option>${depsEscopo().map((d) => `<option value="${d.cod}" ${d.cod === f.dep ? 'selected' : ''}>${esc(d.nome)}</option>`).join('')}</select>
+    <input type="search" id="fQ" placeholder="Buscar nome, cargo ou setor" value="${esc(f.q)}" style="flex:1;max-width:340px">
+    <label class="chk"><input type="checkbox" id="fLivres" ${f.livres ? 'checked' : ''}> Só quem não tem atribuição</label>
+    <span class="cnt">${total} pessoas</span>
+  </div>
+  <div class="tw"><table><thead><tr><th>Nome</th><th>Departamento</th><th>Setor</th><th>Cargo</th><th>Vínculo</th><th class="n">Metas</th><th class="n">Projetos</th></tr></thead><tbody>
+  ${l.map((p) => { const x = c.get(p.id) || { metas: 0, projetos: 0 }; return `<tr><td>${esc(p.nome)}</td><td>${esc(depNome(p.dep))}</td><td>${esc(p.setor)}</td><td>${esc(p.cargo)}</td><td class="sm">${esc(p.vinculo)}</td><td class="n">${x.metas || ''}</td><td class="n">${x.projetos || ''}</td></tr>`; }).join('') || '<tr><td colspan="7" class="sm">Ninguém encontrado.</td></tr>'}
+  </tbody></table></div>
+  ${total > f.mostrar ? `<button class="btn mini mt" data-acao="maisEquipe">Mostrar mais ${Math.min(150, total - f.mostrar)}</button>` : ''}</div>`;
+  return h;
+}
+
+// ------------------------------------------------------------ seus dados
+function vDados() {
+  const n = U.metas.length, p = U.projetos.length, r = Object.keys(U.oficiais).length;
+  return `<div class="card"><h2>Onde ficam os seus dados</h2>
+  <p>O que você preenche fica guardado <b>só neste navegador, neste aparelho</b>. Não vai para o site nem para o GitHub: o painel de contas é público, a sua simulação não.</p>
+  <p class="sm">Para levar para outro aparelho, baixe a cópia aqui e abra lá com o botão "Abrir cópia". Limpar os dados do navegador apaga a simulação, então guarde uma cópia de vez em quando.</p>
+  <p>Hoje: ${r} metas oficiais com registro, ${n} metas próprias, ${p} projetos, ${U.pessoas.length} pessoas incluídas por você.${U.salvoEm ? ' Salvo em ' + new Date(U.salvoEm).toLocaleString('pt-BR') + '.' : ''}</p>
+  <div class="tools mt">
+    <button class="btn pri" data-acao="exportar">Baixar cópia</button>
+    <button class="btn" data-acao="importar">Abrir cópia</button>
+    <button class="btn" data-acao="csv">Baixar planilha (CSV)</button>
+    <button class="btn perigo" data-acao="apagar">Apagar tudo</button>
+    <input type="file" id="arq" accept="application/json,.json" hidden>
+  </div>
+  ${podeSalvar ? '' : '<p class="erro">Este navegador não está deixando salvar (talvez esteja em modo anônimo). Baixe uma cópia antes de fechar.</p>'}
+  </div>
+  <div class="card mt"><h2>Como a ferramenta funciona</h2>
+  <ul class="sm" style="padding-left:18px;margin:6px 0 0;line-height:1.6">
+    <li>As metas oficiais já vêm com exigência, alvo, prazo e fonte. Você registra o resultado; algumas se atualizam sozinhas a partir do painel de contas (despesa com pessoal, prazos dos relatórios, execução do SAAE).</li>
+    <li>Metas próprias podem ser individuais (um responsável) ou da equipe (vários), e podem apoiar uma meta oficial.</li>
+    <li>A situação é calculada pelo resultado e pelo prazo: atingida, em andamento, vence em 90 dias, atrasada ou sem dado.</li>
+    <li>Os responsáveis saem da lista real de servidores de cada departamento. No SAAE, cuja folha não está no portal, você inclui as pessoas.</li>
+  </ul></div>`;
+}
+
+// ------------------------------------------------------------ eventos
+function ligar(app) {
+  app.onclick = (e) => {
+    if (e.target.closest('[data-link]')) { e.stopPropagation(); return; }
+    const a = e.target.closest('[data-acao]');
+    if (a) { e.preventDefault(); acao(a.dataset.acao); return; }
+    const tr = e.target.closest('tr.cl');
+    if (!tr) return;
+    if (tr.dataset.of) dlgOficial(tr.dataset.of);
+    else if (tr.dataset.meta) dlgMeta(tr.dataset.meta);
+    else if (tr.dataset.proj) dlgProjeto(tr.dataset.proj);
+    else if (tr.dataset.dep) irPara('dep', tr.dataset.dep);
+  };
+  const s = app.querySelector('#selDep');
+  if (s) s.onchange = () => irPara('dep', s.value);
+  const fd = app.querySelector('#fDep'), fq = app.querySelector('#fQ'), fl = app.querySelector('#fLivres');
+  if (fd) fd.onchange = () => { filtroEquipe.dep = fd.value; filtroEquipe.mostrar = 150; render(); };
+  if (fq) fq.oninput = () => { filtroEquipe.q = fq.value; filtroEquipe.mostrar = 150; clearTimeout(fq._t); fq._t = setTimeout(() => { render(); const n = document.getElementById('fQ'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  if (fl) fl.onchange = () => { filtroEquipe.livres = fl.checked; render(); };
+  const arq = app.querySelector('#arq');
+  if (arq) arq.onchange = () => importar(arq.files[0]);
+}
+function acao(k) {
+  if (k === 'novaMeta') dlgMeta(null);
+  else if (k === 'novoProjeto') dlgProjeto(null);
+  else if (k === 'novaPessoa') dlgPessoa();
+  else if (k === 'verEquipe') { filtroEquipe.dep = DEP; filtroEquipe.q = ''; irPara('equipe'); }
+  else if (k === 'maisEquipe') { filtroEquipe.mostrar += 150; render(); }
+  else if (k === 'exportar') baixar(`gestao-paraisopolis-${hojeISO()}.json`, JSON.stringify(U, null, 1), 'application/json');
+  else if (k === 'importar') document.getElementById('arq').click();
+  else if (k === 'csv') baixar(`gestao-paraisopolis-${hojeISO()}.csv`, csv(), 'text/csv');
+  else if (k === 'apagar') { if (confirm('Apagar toda a simulação deste navegador? Isso não tem volta, a não ser que você tenha uma cópia baixada.')) { U = vazio(); salvar(); montarPessoas(); render(); } }
+}
+function baixar(nome, txt, tipo) {
+  const b = new Blob([tipo === 'text/csv' ? '\ufeff' + txt : txt], { type: tipo + ';charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function importar(f) {
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || typeof d !== 'object' || !Array.isArray(d.metas) || !Array.isArray(d.projetos)) throw new Error('formato');
+      if (!confirm('Substituir a simulação deste navegador pela cópia aberta?')) return;
+      U = Object.assign(vazio(), d); salvar(); montarPessoas(); render();
+    } catch (e) { alert('Este arquivo não é uma cópia da ferramenta de gestão.'); }
+  };
+  r.readAsText(f);
+}
+function csv() {
+  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const l = [['Tipo', 'Departamento', 'Título', 'Atual', 'Alvo', 'Prazo', 'Situação', 'Responsáveis', 'Fonte ou observação'].map(q).join(';')];
+  todasMetas().forEach((m) => l.push([m.oficial ? 'Meta oficial' : 'Meta própria', m.deps.map(depNome).join(' / '), m.titulo, txtAtual(m), txtAlvo(m), dBR(m.prazo), SIT[situacao(m)][0], m.responsaveis.map(nomeP).join(', '), m.oficial ? m.fonte : m.nota].map(q).join(';')));
+  U.projetos.forEach((p) => l.push(['Projeto', depNome(p.dep), p.nome, (p.progresso || 0) + '%', '', dBR(p.fim), p.status, (p.responsaveis || []).map(nomeP).join(', '), p.objetivo].map(q).join(';')));
+  return l.join('\r\n');
+}
+
+// ------------------------------------------------------------ diálogos
+const dlg = document.getElementById('dlg'), dform = document.getElementById('dlgForm');
+function abrir(html, aoSalvar, aoApagar) {
+  dform.innerHTML = html;
+  dform.onsubmit = (e) => {
+    const b = e.submitter && e.submitter.value;
+    if (b === 'cancelar') return;
+    if (b === 'apagar') { if (confirm('Apagar este item?')) { aoApagar(); salvar(); montarPessoas(); render(); } else e.preventDefault(); return; }
+    const err = aoSalvar(new FormData(dform));
+    if (err) { e.preventDefault(); dform.querySelector('.erro').textContent = err; return; }
+    salvar(); montarPessoas(); render();
+  };
+  dform.querySelectorAll('.picker').forEach(ligarPicker);
+  dlg.showModal();
+  const f = dform.querySelector('input:not([type=hidden]):not([readonly]), select, textarea'); if (f) f.focus();
+}
+const rodapeDlg = (apagar) => `<div class="df">${apagar ? '<button class="btn perigo esq" value="apagar" formnovalidate>Apagar</button>' : ''}<button class="btn" value="cancelar" formnovalidate>Cancelar</button><button class="btn pri" value="salvar">Salvar</button></div>`;
+function picker(dep, sel, nome = 'resp') {
+  const ps = pessoasDoDep(dep);
+  return `<div class="picker full"><input type="search" placeholder="Buscar na equipe (${ps.length} pessoas)">
+  <div class="plist">${ps.map((p) => `<label data-s="${esc(sem(p.nome + ' ' + p.cargo + ' ' + p.setor))}"><input type="checkbox" name="${nome}" value="${esc(p.id)}" ${sel.includes(p.id) ? 'checked' : ''}><span>${esc(p.nome)}<br><span class="sm">${esc(p.cargo)}${p.setor ? ' · ' + esc(p.setor) : ''}</span></span></label>`).join('') || '<span class="sm">Ninguém cadastrado neste departamento. Inclua pessoas no cartão "Equipe hoje".</span>'}</div></div>`;
+}
+function ligarPicker(pk) {
+  const s = pk.querySelector('input[type=search]'), labs = [...pk.querySelectorAll('label')];
+  const ordenar = () => labs.sort((a, b) => (b.querySelector('input').checked - a.querySelector('input').checked)).forEach((l) => l.parentNode.appendChild(l));
+  ordenar();
+  s.oninput = () => { const q = sem(s.value); labs.forEach((l) => { l.style.display = !q || l.dataset.s.includes(q) ? '' : 'none'; }); };
+}
+const campo = (rot, html, full) => `<label class="${full ? 'full' : ''}"><span>${rot}</span>${html}</label>`;
+const vNum = (v) => v == null ? '' : String(v).replace('.', ',');
+
+function dlgOficial(id) {
+  const base = BASE.metas.find((m) => m.id === id), m = oficial(base);
+  const dep = m.deps.includes(DEP) ? DEP : m.deps[0];
+  let atual;
+  if (m.temAuto) atual = `<div class="ro">${txtAtual(m)} <span class="sm">(${esc(m.atualData)}, atualiza sozinho)</span></div>`;
+  else if (m.sentido === 'feito') atual = `<select name="atual"><option value="">Sem informação</option><option value="1" ${m.atual === 1 ? 'selected' : ''}>Sim, cumprida</option><option value="0" ${m.atual === 0 ? 'selected' : ''}>Não</option></select>`;
+  else atual = `<input name="atual" inputmode="decimal" value="${vNum(m.atual)}" placeholder="${esc(m.unidade)}">`;
+  abrir(`<div class="dh"><h3>${esc(m.titulo)}</h3><p>${esc(m.exigencia)} Fonte: <a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.fonte)}</a>. ${esc(m.freq)}.</p></div>
+  <div class="db">
+    ${campo('Resultado atual', atual)}
+    ${m.temAuto ? '' : campo('Data ou período do resultado', `<input name="data" value="${esc(m.atualData)}" placeholder="ex.: 2º quadrimestre/2026">`)}
+    ${m.sentido === 'feito' ? '' : campo(`Alvo (${m.sentido === 'max' ? 'não passar de' : 'pelo menos'})`, `<input name="alvo" inputmode="decimal" value="${vNum(m.alvo)}" placeholder="${base.alvo == null ? 'defina o alvo' : ''}">`)}
+    ${campo('Prazo', `<input type="date" name="prazo" value="${esc(m.prazo || '')}">`)}
+    <div class="full"><span class="sm">Responsáveis em ${esc(depNome(dep))}</span>${picker(dep, m.responsaveis)}</div>
+    ${campo('Observações', `<textarea name="nota">${esc(m.nota)}</textarea>`, true)}
+    <p class="erro"></p>
+  </div>${rodapeDlg(false)}`, (fd) => {
+    const o = U.oficiais[id] || {};
+    if (!m.temAuto) {
+      const v = fd.get('atual');
+      if (m.sentido === 'feito') o.atual = v === '' ? null : Number(v);
+      else { const n = num(v); if (v && n == null) return 'O resultado precisa ser um número.'; o.atual = n; }
+      o.data = fd.get('data') || '';
+    }
+    if (m.sentido !== 'feito') { const a = fd.get('alvo'); const n = num(a); if (a && n == null) return 'O alvo precisa ser um número.'; o.alvo = n === base.alvo ? null : n; }
+    const pz = fd.get('prazo'); o.prazo = pz && pz !== base.prazo ? pz : null;
+    o.responsaveis = fd.getAll('resp'); o.nota = fd.get('nota') || '';
+    U.oficiais[id] = o;
+  });
+}
+
+function dlgMeta(id) {
+  const m = id ? U.metas.find((x) => x.id === id) : { dep: DEP, sentido: 'min', tipo: 'individual', responsaveis: [] };
+  const ofs = BASE.metas.filter((x) => x.deps.includes(m.dep));
+  abrir(`<div class="dh"><h3>${id ? 'Meta própria' : 'Nova meta'}</h3><p>${esc(depNome(m.dep))}</p></div>
+  <div class="db">
+    ${campo('Título', `<input name="titulo" required maxlength="140" value="${esc(m.titulo || '')}" placeholder="ex.: Zerar a fila de exames de imagem">`, true)}
+    ${campo('Como medir', `<input name="indicador" maxlength="200" value="${esc(m.indicador || '')}" placeholder="ex.: pacientes esperando mais de 30 dias">`, true)}
+    ${campo('Tipo de meta', `<select name="sentido"><option value="min" ${m.sentido === 'min' ? 'selected' : ''}>Alcançar pelo menos</option><option value="max" ${m.sentido === 'max' ? 'selected' : ''}>Não passar de</option><option value="feito" ${m.sentido === 'feito' ? 'selected' : ''}>Cumprir (sim ou não)</option></select>`)}
+    ${campo('Unidade', `<input name="unidade" maxlength="20" value="${esc(m.unidade || '')}" placeholder="%, pessoas, dias…">`)}
+    ${campo('Alvo', `<input name="alvo" inputmode="decimal" value="${vNum(m.alvo)}">`)}
+    ${campo('Resultado atual', `<input name="atual" inputmode="decimal" value="${m.sentido === 'feito' ? '' : vNum(m.atual)}" placeholder="número, ou 1 para cumprida">`)}
+    ${campo('Prazo', `<input type="date" name="prazo" value="${esc(m.prazo || '')}">`)}
+    ${campo('Responsabilidade', `<select name="tipo"><option value="individual" ${m.tipo !== 'coletiva' ? 'selected' : ''}>Individual (uma pessoa)</option><option value="coletiva" ${m.tipo === 'coletiva' ? 'selected' : ''}>Da equipe (várias)</option></select>`)}
+    ${ofs.length ? campo('Apoia a meta oficial (opcional)', `<select name="vinculo"><option value="">Nenhuma</option>${ofs.map((o) => `<option value="${o.id}" ${m.vinculo === o.id ? 'selected' : ''}>${esc(o.titulo)}</option>`).join('')}</select>`, true) : ''}
+    <div class="full"><span class="sm">Responsáveis</span>${picker(m.dep, m.responsaveis)}</div>
+    ${campo('Observações', `<textarea name="nota">${esc(m.nota || '')}</textarea>`, true)}
+    <p class="erro"></p>
+  </div>${rodapeDlg(!!id)}`, (fd) => {
+    const t = (fd.get('titulo') || '').trim(); if (!t) return 'Dê um título à meta.';
+    const sentido = fd.get('sentido'), alvo = num(fd.get('alvo')), atualS = fd.get('atual');
+    if (fd.get('alvo') && alvo == null) return 'O alvo precisa ser um número.';
+    let atual = num(atualS); if (atualS && atual == null) return 'O resultado precisa ser um número.';
+    if (sentido === 'feito' && atual != null) atual = atual ? 1 : 0;
+    const resp = fd.getAll('resp'), tipo = fd.get('tipo');
+    if (tipo === 'individual' && resp.length > 1) return 'Meta individual tem um responsável só. Escolha uma pessoa ou mude para "Da equipe".';
+    const novo = { id: id || uid('m'), dep: m.dep, titulo: t, indicador: fd.get('indicador') || '', sentido, unidade: fd.get('unidade') || '', alvo: sentido === 'feito' ? null : alvo, atual, data: m.data || '', prazo: fd.get('prazo') || null, tipo, vinculo: fd.get('vinculo') || '', responsaveis: resp, nota: fd.get('nota') || '' };
+    if (id) U.metas[U.metas.findIndex((x) => x.id === id)] = novo; else U.metas.push(novo);
+  }, () => { U.metas = U.metas.filter((x) => x.id !== id); });
+}
+
+function dlgProjeto(id) {
+  const p = id ? U.projetos.find((x) => x.id === id) : { dep: DEP, status: 'planejado', progresso: 0, responsaveis: [] };
+  abrir(`<div class="dh"><h3>${id ? 'Projeto' : 'Novo projeto'}</h3><p>${esc(depNome(p.dep))}</p></div>
+  <div class="db">
+    ${campo('Nome', `<input name="nome" required maxlength="140" value="${esc(p.nome || '')}">`, true)}
+    ${campo('Objetivo', `<input name="objetivo" maxlength="240" value="${esc(p.objetivo || '')}">`, true)}
+    ${campo('Início', `<input type="date" name="inicio" value="${esc(p.inicio || '')}">`)}
+    ${campo('Fim', `<input type="date" name="fim" value="${esc(p.fim || '')}">`)}
+    ${campo('Situação', `<select name="status">${[['planejado', 'Planejado'], ['andamento', 'Em andamento'], ['concluido', 'Concluído'], ['suspenso', 'Suspenso']].map(([k, n]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+    ${campo('Andamento (%)', `<input name="progresso" inputmode="numeric" value="${p.progresso ?? 0}">`)}
+    ${campo('Custo previsto (R$)', `<input name="custo" inputmode="decimal" value="${p.custo != null ? vNum(p.custo) : ''}">`)}
+    <div class="full"><span class="sm">Responsáveis</span>${picker(p.dep, p.responsaveis || [])}</div>
+    ${campo('Observações', `<textarea name="nota">${esc(p.nota || '')}</textarea>`, true)}
+    <p class="erro"></p>
+  </div>${rodapeDlg(!!id)}`, (fd) => {
+    const n = (fd.get('nome') || '').trim(); if (!n) return 'Dê um nome ao projeto.';
+    const pr = num(fd.get('progresso')); if (pr == null || pr < 0 || pr > 100) return 'O andamento vai de 0 a 100.';
+    const ini = fd.get('inicio'), fim = fd.get('fim'); if (ini && fim && fim < ini) return 'O fim vem antes do início.';
+    const cs = fd.get('custo'), custo = cs ? num(cs.replace(/\./g, '')) : null; if (cs && custo == null) return 'O custo precisa ser um número.';
+    const novo = { id: id || uid('p'), dep: p.dep, nome: n, objetivo: fd.get('objetivo') || '', inicio: ini || null, fim: fim || null, status: fd.get('status'), progresso: Math.round(pr), custo, responsaveis: fd.getAll('resp'), nota: fd.get('nota') || '' };
+    if (novo.status === 'concluido') novo.progresso = 100;
+    if (id) U.projetos[U.projetos.findIndex((x) => x.id === id)] = novo; else U.projetos.push(novo);
+  }, () => { U.projetos = U.projetos.filter((x) => x.id !== id); });
+}
+
+function dlgPessoa() {
+  const extras = U.pessoas.filter((p) => p.dep === DEP);
+  abrir(`<div class="dh"><h3>Incluir pessoa na equipe</h3><p>${esc(depNome(DEP))}. Para quem não aparece na folha do portal, como os servidores do SAAE.</p></div>
+  <div class="db">
+    ${campo('Nome', '<input name="nome" required maxlength="100">', true)}
+    ${campo('Cargo ou função', '<input name="cargo" maxlength="100">')}
+    ${campo('Setor', '<input name="setor" maxlength="100">')}
+    ${extras.length ? `<div class="full sm">Já incluídas aqui: ${extras.map((p) => esc(p.nome)).join(', ')}</div>` : ''}
+    <p class="erro"></p>
+  </div>${rodapeDlg(false)}`, (fd) => {
+    const n = (fd.get('nome') || '').trim(); if (!n) return 'Escreva o nome.';
+    U.pessoas.push({ id: uid('x'), dep: DEP, nome: n, cargo: fd.get('cargo') || '', setor: fd.get('setor') || '' });
+  });
+}
+
+function rodape() {
+  const f = document.getElementById('foot');
+  if (!f || !BASE) return;
+  f.innerHTML = `Metas oficiais: leis e programas federais e estaduais, com a fonte em cada uma. Servidores: ${esc(BASE.fonteServidores)} Orçamento: Portal da Transparência e SICONFI, via painel de contas (${PAINEL ? 'gerado em ' + new Date(PAINEL.geradoEm).toLocaleString('pt-BR') : 'sem dado'}).${U.salvoEm ? ' Sua simulação foi salva neste navegador em ' + new Date(U.salvoEm).toLocaleString('pt-BR') + '.' : ''}`;
+}
+
+// ------------------------------------------------------------ início
+(async function () {
+  lerHash();
+  const t = document.getElementById('tabs');
+  t.innerHTML = ABAS.map(([k, n]) => `<button role="tab" data-aba="${k}" aria-selected="${k === ABA}">${n}</button>`).join('');
+  t.onclick = (e) => { const b = e.target.closest('button'); if (b) irPara(b.dataset.aba); };
+  document.getElementById('seg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; ENT = b.dataset.ent; marcarHash(); render(); };
+  try {
+    const [b, p] = await Promise.all([fetch('data/gestao-base.json').then((r) => r.json()), fetch('data/painel.json').then((r) => r.json())]);
+    BASE = b; PAINEL = p;
+  } catch (e) {
+    document.getElementById('app').innerHTML = '<div class="loading">Não consegui carregar os dados. Tente recarregar a página.</div>';
+    return;
+  }
+  montarPessoas(); rodape(); render();
+})();
+</script>
+</body>
+</html>
