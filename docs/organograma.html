@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organograma da Prefeitura de Paraisópolis</title>
+<meta name="description" content="Organograma da Prefeitura de Paraisópolis-MG e do SAAE: órgãos, setores, cargos de direção e servidores.">
+<style>
+:root {
+  color-scheme: light;
+  --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #b4b4b4; --border: rgba(11,11,11,0.12);
+  --s1: #257de0; --s1-wash: #e8f1fc; --track: #e3ebf5; --wash: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #555555; --border: rgba(255,255,255,0.12);
+    --s1: #338ced; --s1-wash: #15263a; --track: #26313d; --wash: rgba(51,140,237,0.12);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--plane); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--s1); }
+header.top { background: var(--surface); border-bottom: 1px solid var(--border); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+.top .wrap { padding-top: 14px; padding-bottom: 14px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.voltar { font-size: 13px; text-decoration: none; display: inline-block; margin-bottom: 4px; }
+h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: -0.01em; }
+.sub { color: var(--ink-2); font-size: 13px; }
+.ctl { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); }
+.ctl label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.leg { display: inline-flex; gap: 6px; align-items: center; }
+.leg i { width: 22px; height: 14px; border-radius: 4px; border: 1.5px dashed var(--axis); display: inline-block; }
+main { padding: 22px 0 40px; }
+
+/* ---------- organograma ---------- */
+.org { --line: 1.5px solid var(--axis); --stub: 20px; }
+.node { position: relative; z-index: 1; display: block; width: 100%; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 8px; font: inherit; color: var(--ink); cursor: pointer; }
+.node:hover { border-color: var(--s1); }
+.node:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.node .nm { font-weight: 600; font-size: 14px; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
+.node .mt { color: var(--ink-2); font-size: 12px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.node.chefe { background: var(--s1); color: #fff; border-color: var(--s1); padding: 12px 18px; }
+.node.chefe .mt { color: rgba(255,255,255,.85); }
+.node.vice { border-style: dashed; }
+.node.indireta { border-style: dashed; border-width: 1.5px; }
+.tag { display: inline-block; font-size: 11px; color: var(--ink-2); border: 1px solid var(--border); border-radius: 99px; padding: 0 7px; margin-bottom: 4px; background: var(--plane); }
+
+.lvl0 { display: grid; grid-template-columns: 1fr minmax(220px, 280px) 1fr; align-items: center; }
+.lvl0 .p { grid-column: 2; }
+.lvl0 .v { grid-column: 3; display: flex; align-items: center; }
+.lvl0 .v::before { content: ""; width: 28px; border-top: 1.5px dashed var(--axis); flex: none; }
+.lvl0 .v .node { max-width: 200px; }
+.trunk { width: 0; height: var(--stub); border-left: var(--line); margin: 0 auto; }
+
+.grupo { text-align: center; font-size: 12px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; margin: 2px 0 6px; }
+.staff { position: relative; display: grid; grid-template-columns: 1fr 1fr 36px 1fr 1fr; gap: 0 10px; align-items: center; }
+.staff::before { content: ""; position: absolute; left: 12%; right: 12%; top: 50%; border-top: var(--line); }
+.staff .eixo { align-self: stretch; justify-self: center; border-left: var(--line); }
+.staff .node { padding: 8px 6px; }
+
+.bus { display: flex; }
+.bus > .col { flex: 1 1 0; min-width: 0; position: relative; padding: var(--stub) 4px 0; }
+.bus > .col::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: var(--line); }
+.bus > .col:first-child::before { left: 50%; }
+.bus > .col:last-child::before { right: 50%; }
+.bus > .col::after { content: ""; position: absolute; top: 0; left: 50%; height: var(--stub); border-left: var(--line); }
+.bus > .col.sep { margin-left: 14px; }
+.bus > .col.sep::before { left: -14px; }
+
+.setores { list-style: none; margin: 8px 0 0; padding: 0 0 0 10px; border-left: var(--line); display: none; }
+.org.comSetores .setores { display: block; }
+.setores li { position: relative; font-size: 12.5px; line-height: 1.3; padding: 4px 0 4px 8px; display: flex; justify-content: space-between; gap: 6px; }
+.setores li::before { content: ""; position: absolute; left: -10px; top: 50%; width: 14px; border-top: var(--line); }
+.setores li span:first-child { min-width: 0; flex: 1; overflow-wrap: break-word; hyphens: auto; }
+.setores li span:last-child { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.divs { margin: 0; padding: 0 0 0 10px; list-style: none; border-left: var(--line); margin-top: 8px; }
+.divs li { position: relative; padding: 4px 0 4px 8px; }
+.divs li::before { content: ""; position: absolute; left: -10px; top: 50%; width: 14px; border-top: var(--line); }
+.divs .node { padding: 7px 6px; }
+.divs .node .nm { font-size: 12.5px; font-weight: 500; }
+
+.nota { color: var(--ink-2); font-size: 13px; margin-top: 26px; }
+
+/* celular e telas estreitas: árvore vertical */
+@media (max-width: 1120px) {
+  .lvl0 { grid-template-columns: 1fr; gap: 8px; }
+  .lvl0 .p, .lvl0 .v { grid-column: 1; }
+  .lvl0 .v { justify-content: center; }
+  .lvl0 .v::before { display: none; }
+  .lvl0 .v .node { max-width: none; }
+  .staff { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .staff::before, .staff .eixo { display: none; }
+  .bus { flex-direction: column; border-left: var(--line); margin-left: 10px; }
+  .bus > .col { padding: 6px 0 6px 18px; }
+  .bus > .col::before { left: 0 !important; right: auto !important; width: 14px; top: 28px; }
+  .bus > .col::after { display: none; }
+  .bus > .col.sep { margin-left: 0; margin-top: 10px; }
+  .bus > .col:last-child { background: var(--plane); margin-left: -1.5px; padding-left: 19.5px; }
+  .node { text-align: left; }
+  .node.chefe { text-align: center; }
+}
+
+/* ---------- painel de detalhes ---------- */
+dialog { border: 1px solid var(--border); border-radius: 12px; padding: 0; background: var(--surface); color: var(--ink); width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+.dh { padding: 16px 18px 6px; display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+.dh h2 { margin: 0; font-size: 18px; } .dh p { margin: 3px 0 0; color: var(--ink-2); font-size: 13px; }
+.x { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--ink-2); cursor: pointer; padding: 2px 6px; }
+.db { padding: 4px 18px 18px; overflow-y: auto; max-height: calc(100vh - 120px); }
+.db h3 { font-size: 13px; color: var(--ink-2); font-weight: 600; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .03em; }
+.kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.kp div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.kp b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.kp span { font-size: 12.5px; color: var(--ink-2); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+td, th { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sm { color: var(--ink-2); font-size: 12.5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12.5px; padding: 2px 8px; border-radius: 99px; background: var(--wash); }
+.acoes { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { font: inherit; font-size: 14px; border-radius: 8px; padding: 7px 14px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); text-decoration: none; display: inline-block; }
+.btn.pri { background: var(--s1); color: #fff; border-color: var(--s1); }
+footer { color: var(--ink-2); font-size: 12.5px; padding: 18px 0 30px; border-top: 1px solid var(--border); }
+.loading { padding: 60px 0; text-align: center; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div>
+    <a class="voltar" href="./">← Contas públicas</a>
+    <h1>Organograma da Prefeitura</h1>
+    <div class="sub">Paraisópolis-MG · estrutura do orçamento de 2026 e folha de dezembro</div>
+  </div>
+  <div class="ctl">
+    <label><input type="checkbox" id="chkSet"> Mostrar setores</label>
+    <span class="leg"><i></i> Administração indireta</span>
+  </div>
+</div></header>
+<main><div class="wrap" id="app"><div class="loading">Carregando…</div></div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<dialog id="dlg"></dialog>
+
+<script>
+'use strict';
+const fN = new Intl.NumberFormat('pt-BR');
+const fP = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+function brlC(v) {
+  if (v == null || isNaN(v)) return '—';
+  const a = Math.abs(v);
+  if (a >= 1e6) return `R$ ${fP.format(a / 1e6)} mi`;
+  if (a >= 1e3) return `R$ ${fN.format(Math.round(a / 1e3))} mil`;
+  return `R$ ${fN.format(Math.round(a))}`;
+}
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pl = (n, um, varios) => `${fN.format(n)} ${n === 1 ? um : varios}`;
+
+let ORG, PAINEL;
+const orcamento = (ent, cod) => {
+  const e = PAINEL && PAINEL.entidades[ent];
+  if (!e) return null;
+  return cod ? (e.despesa.porOrgao || []).find((o) => o.codigo === cod) : e.despesa.total;
+};
+
+function node(o, extra = '') {
+  const orc = orcamento(o.ent, o.cod === 'SAAE' ? null : o.cod);
+  const meta = o.servidores != null ? pl(o.servidores, 'servidor', 'servidores') : 'folha não publicada';
+  return `<button class="node ${extra}" data-cod="${o.cod}" aria-haspopup="dialog">${o.tipo === 'indireta' ? '<span class="tag">Autarquia</span><br>' : ''}<div class="nm">${esc(o.curto)}</div><div class="mt">${meta}${orc ? '<br>' + brlC(orc.empenhado) + ' empenhados' : ''}</div></button>`;
+}
+const setores = (o) => o.setores && o.setores.length ? `<ul class="setores">${o.setores.map((s) => `<li><span>${esc(s.nome)}</span><span>${s.n}</span></li>`).join('')}</ul>` : '';
+
+function render() {
+  const ass = ORG.orgaos.filter((o) => o.tipo === 'assessoramento');
+  const deps = ORG.orgaos.filter((o) => o.tipo === 'departamento' || o.tipo === 'distrito');
+  const s = ORG.saae;
+  const total = ORG.orgaos.reduce((t, o) => t + o.servidores, 0);
+  let h = `<div class="org${document.getElementById('chkSet').checked ? ' comSetores' : ''}" id="org">
+    <div class="lvl0">
+      <div class="p"><button class="node chefe" data-cod="PREF" aria-haspopup="dialog"><div class="nm">${esc(ORG.prefeito.cargo)}</div><div class="mt">${esc(ORG.prefeito.nome)}</div></button></div>
+      <div class="v"><button class="node vice" data-cod="PREF" aria-haspopup="dialog"><div class="nm">${esc(ORG.vice.cargo)}</div><div class="mt">${esc(ORG.vice.nome)}</div></button></div>
+    </div>
+    <div class="trunk"></div>
+    <div class="grupo">Assessoramento direto</div>
+    <div class="staff">${node(ass[0])}${node(ass[1])}<span class="eixo" aria-hidden="true"></span>${node(ass[2])}${node(ass[3])}</div>
+    <div class="trunk"></div>
+    <div class="grupo">Departamentos e administração indireta</div>
+    <div class="bus">
+      ${deps.map((o) => `<div class="col">${node(o)}${setores(o)}</div>`).join('')}
+      <div class="col sep">${node(s, 'indireta')}<ul class="divs">${s.divisoes.map((d) => { const oc = orcamento('2', d.cod); return `<li><button class="node indireta" data-cod="SAAE" aria-haspopup="dialog"><div class="nm">${esc(d.nome)}</div>${oc ? `<div class="mt">${brlC(oc.empenhado)}</div>` : ''}</button></li>`; }).join('')}</ul></div>
+    </div>
+    <p class="nota">${pl(ORG.orgaos.length, 'órgão', 'órgãos')} na Prefeitura e ${fN.format(total)} servidores ativos. Toque em qualquer caixa para ver setores, cargos de direção e orçamento. A ligação do SAAE é de vinculação, não de subordinação direta: é uma autarquia, com orçamento e direção próprios.</p>
+  </div>`;
+  const app = document.getElementById('app');
+  app.innerHTML = h;
+  app.onclick = (e) => { const b = e.target.closest('.node'); if (b) detalhe(b.dataset.cod); };
+}
+
+function blocoOrc(orc, rotulo) {
+  if (!orc) return '';
+  const ex = orc.dotAtualizada ? (orc.empenhado / orc.dotAtualizada) * 100 : null;
+  return `<h3>${rotulo}</h3><div class="kp"><div><b>${brlC(orc.dotAtualizada)}</b><span>dotação atualizada</span></div><div><b>${brlC(orc.empenhado)}</b><span>empenhado${ex != null ? ' (' + fP.format(ex) + '%)' : ''}</span></div><div><b>${brlC(orc.pago)}</b><span>pago</span></div></div>`;
+}
+
+function detalhe(cod) {
+  const dlg = document.getElementById('dlg');
+  let h;
+  if (cod === 'PREF') {
+    const g = ORG.orgaos.find((o) => o.cod === '0202');
+    h = `<div class="dh"><div><h2>Prefeito e Vice-prefeito</h2><p>Chefia do Poder Executivo</p></div><button class="x" aria-label="Fechar">×</button></div><div class="db">
+      <table><tbody><tr><td>${esc(ORG.prefeito.cargo)}</td><td>${esc(ORG.prefeito.nome)}</td></tr><tr><td>${esc(ORG.vice.cargo)}</td><td>${esc(ORG.vice.nome)}</td></tr></tbody></table>
+      <p class="sm">Os subsídios dos dois são pagos pelo orçamento do Gabinete do Prefeito.</p>
+      ${blocoOrc(orcamento('1', '0202'), 'Orçamento do Gabinete do Prefeito em ' + PAINEL.exercicio)}
+      <div class="acoes"><button class="btn" data-cod="0202">Ver o Gabinete do Prefeito</button></div></div>`;
+  } else if (cod === 'SAAE') {
+    const s = ORG.saae;
+    h = `<div class="dh"><div><h2>${esc(s.nome)}</h2><p>Autarquia municipal · administração indireta</p></div><button class="x" aria-label="Fechar">×</button></div><div class="db">
+      ${blocoOrc(orcamento('2'), 'Orçamento em ' + PAINEL.exercicio)}
+      <h3>Divisões</h3><table><thead><tr><th>Divisão</th><th class="n">Dotação</th><th class="n">Empenhado</th></tr></thead><tbody>
+      ${s.divisoes.map((d) => { const o = orcamento('2', d.cod); return `<tr><td>${esc(d.nome)}</td><td class="n">${o ? brlC(o.dotAtualizada) : '—'}</td><td class="n">${o ? brlC(o.empenhado) : '—'}</td></tr>`; }).join('')}
+      </tbody></table>
+      <h3>Servidores</h3><p class="sm" style="margin:0">A folha nominal do SAAE não está publicada no Portal da Transparência, por isso o organograma não mostra setores nem nomes da autarquia.</p>
+      <div class="acoes"><a class="btn pri" href="gestao.html#dep/2/0302">Abrir na gestão por departamento</a><a class="btn" href="./#geral/2">Ver as contas do SAAE</a></div></div>`;
+  } else {
+    const o = ORG.orgaos.find((x) => x.cod === cod);
+    const chef = o.setores.flatMap((s) => s.chefias.map((c) => ({ ...c, setor: s.nome })));
+    h = `<div class="dh"><div><h2>${esc(o.curto)}</h2><p>${esc(o.nome)}</p></div><button class="x" aria-label="Fechar">×</button></div><div class="db">
+      <div class="kp"><div><b>${fN.format(o.servidores)}</b><span>servidores ativos</span></div><div><b>${o.setores.length}</b><span>${o.setores.length === 1 ? 'setor' : 'setores'}</span></div><div><b>${chef.length}</b><span>cargos de direção e assessoria</span></div></div>
+      <div class="chips" style="margin-top:10px">${Object.entries(o.vinculos).map(([k, v]) => `<span class="chip">${esc(k)}: ${v}</span>`).join('')}</div>
+      <h3>Cargos de direção e assessoria</h3>
+      ${chef.length ? `<table><thead><tr><th>Cargo</th><th>Nome</th><th>Setor</th></tr></thead><tbody>${chef.map((c) => `<tr><td>${esc(c.cargo)}<div class="sm">${esc(c.vinculo)}</div></td><td>${esc(c.nome)}</td><td class="sm">${esc(c.setor)}</td></tr>`).join('')}</tbody></table>` : '<p class="sm" style="margin:0">Nenhum cargo em comissão na folha deste órgão. A chefia pode ser exercida por servidor efetivo com função gratificada, que a folha não identifica.</p>'}
+      <h3>Setores</h3>
+      <table><thead><tr><th>Setor</th><th class="n">Servidores</th></tr></thead><tbody>${o.setores.map((s) => `<tr><td>${esc(s.nome)}</td><td class="n">${s.n}</td></tr>`).join('')}</tbody></table>
+      <h3>Unidades no orçamento</h3>
+      <table><tbody>${o.unidades.map((u) => `<tr><td class="sm">${esc(u.cod)}</td><td>${esc(u.nome)}</td></tr>`).join('')}</tbody></table>
+      ${blocoOrc(orcamento('1', o.cod), 'Orçamento em ' + PAINEL.exercicio)}
+      <div class="acoes"><a class="btn pri" href="gestao.html#dep/1/${o.cod}">Abrir na gestão por departamento</a></div></div>`;
+  }
+  dlg.innerHTML = h;
+  dlg.onclick = (e) => {
+    if (e.target === dlg || e.target.closest('.x')) { dlg.close(); return; }
+    const b = e.target.closest('button[data-cod]'); if (b) detalhe(b.dataset.cod);
+  };
+  if (!dlg.open) dlg.showModal();
+  dlg.querySelector('.db').scrollTop = 0;
+}
+
+(async function () {
+  const chk = document.getElementById('chkSet');
+  try { chk.checked = localStorage.getItem('org-setores') === '1'; } catch (e) { /* sem armazenamento */ }
+  chk.onchange = () => { document.getElementById('org').classList.toggle('comSetores', chk.checked); try { localStorage.setItem('org-setores', chk.checked ? '1' : '0'); } catch (e) { /* ignora */ } };
+  try {
+    const [o, p] = await Promise.all([fetch('data/organograma.json').then((r) => r.json()), fetch('data/painel.json').then((r) => r.json())]);
+    ORG = o; PAINEL = p;
+  } catch (e) {
+    document.getElementById('app').innerHTML = '<div class="loading">Não consegui carregar os dados. Tente recarregar a página.</div>';
+    return;
+  }
+  render();
+  document.getElementById('foot').textContent = `Fonte: ${ORG.fonte} Orçamento do painel de contas, atualizado em ${new Date(PAINEL.geradoEm).toLocaleString('pt-BR')}. Os cargos vêm da folha, com a grafia do portal.`;
+})();
+</script>
+</body>
+</html>

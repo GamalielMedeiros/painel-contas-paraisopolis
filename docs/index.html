@@ -32,6 +32,9 @@ header.top { background: var(--surface); border-bottom: 1px solid var(--border);
 .top .wrap { padding-top: 18px; padding-bottom: 12px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
 h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: -0.01em; }
 .sub { color: var(--ink-2); font-size: 13px; }
+.hacoes { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.hbtn { font-size: 14px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink); text-decoration: none; background: var(--surface); }
+.hbtn:hover { border-color: var(--s1); color: var(--s1); }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .seg button { border: 0; background: transparent; color: var(--ink); padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--s1); color: #fff; }
@@ -97,9 +100,12 @@ footer { color: var(--ink-2); font-size: 12.5px; padding: 18px 0 30px; border-to
     <h1>Contas Públicas de Paraisópolis</h1>
     <div class="sub" id="sub">Carregando…</div>
   </div>
-  <div class="seg" role="group" aria-label="Entidade" id="seg">
-    <button data-ent="1" aria-pressed="true">Prefeitura</button>
-    <button data-ent="2" aria-pressed="false">SAAE</button>
+  <div class="hacoes">
+    <a class="hbtn" href="organograma.html">Organograma</a>
+    <div class="seg" role="group" aria-label="Entidade" id="seg">
+      <button data-ent="1" aria-pressed="true">Prefeitura</button>
+      <button data-ent="2" aria-pressed="false">SAAE</button>
+    </div>
   </div>
 </div></header>
 <nav class="tabs" aria-label="Seções"><div class="wrap" id="tabs"></div></nav>
