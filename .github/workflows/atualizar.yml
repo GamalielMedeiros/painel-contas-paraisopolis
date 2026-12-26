@@ -29,6 +29,11 @@ jobs:
           node-version: '22'
       - name: Coletar dados do Portal da Transparência e do SICONFI
         run: node coletor/coletar.mjs
+      - name: Instalar leitores de PDF (texto e OCR)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-por > /dev/null
+      - name: Ler decretos de crédito adicional (suplementações)
+        continue-on-error: true
+        run: node coletor/decretos.mjs
       - name: Salvar dados no repositório
         if: always()
         run: |

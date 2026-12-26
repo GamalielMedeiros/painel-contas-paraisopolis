@@ -1,0 +1,33 @@
+{
+  "_sobre": "Dados de cada LOA usados para calcular o limite de suplementação por anulação (art. 4º). O robô completa sozinho um ano que não estiver aqui, lendo a LOA no site da Prefeitura; o que estiver aqui tem prioridade.",
+  "2023": {
+    "lei": 2808, "data": "2022-12-13", "pdf": "https://s3.amazonaws.com/paraisopolis.mg.gov.br/wp-content/uploads/2024/01/LEI_2808.pdf",
+    "total": 88785445.00, "prefeitura": 82300000.00, "saae": 5000000.00, "camara": 1485445.00, "pct": 19,
+    "leis": [
+      { "lei": 2828, "data": "2023-04-18", "tipo": "valor", "valor": 570300.30, "resumo": "Crédito suplementar para as emendas impositivas de 2023" },
+      { "lei": 2842, "data": "2023-06-12", "tipo": "especifica", "resumo": "Subvenção social ao Hospital Frei Caetano e Maternidade Santa Tereza" },
+      { "lei": 2844, "data": "2023-06-21", "tipo": "valor", "valor": 50615.21, "resumo": "Crédito suplementar para a Atenção Básica (subvenções e auxílios)" },
+      { "lei": 2850, "data": "2023-10-17", "tipo": "especial", "valor": 214572.95, "resumo": "Crédito especial para a Lei Paulo Gustavo (Cultura)" },
+      { "lei": 2855, "data": "2023-12-12", "tipo": "pct", "pct": 6, "desde": "2023-11-01", "resumo": "Mais 6% do orçamento do Município a partir de 01/11/2023, só para folha de novembro e dezembro, 13º, rescisões, repasse ao Hospital e cesta natalina" }
+    ]
+  },
+  "2024": {
+    "lei": 2859, "data": "2023-12-13", "pdf": "https://s3.amazonaws.com/paraisopolis.mg.gov.br/wp-content/uploads/2024/01/LEI_2859.pdf",
+    "total": 88279587.00, "prefeitura": 81000000.00, "saae": 5500000.00, "camara": 1779587.00, "pct": 20,
+    "leis": [
+      { "lei": 2886, "data": "2024-06-26", "tipo": "especifica", "resumo": "Repasse financeiro ao Hospital Frei Caetano e Maternidade Santa Tereza" },
+      { "lei": 2893, "data": "2024-09-03", "tipo": "especial", "valor": 280000.00, "resumo": "Crédito especial para a Educação Especial (FUNDEB)" }
+    ]
+  },
+  "2025": {
+    "lei": 2912, "data": "2024-12-05", "pdf": "https://s3.amazonaws.com/paraisopolis.mg.gov.br/wp-content/uploads/2024/12/LEI-2912_LOA-2025_COMPLETA.pdf",
+    "total": 98335000.00, "prefeitura": 90000000.00, "saae": 6000000.00, "camara": 2335000.00, "pct": 20,
+    "leis": []
+  },
+  "2026": {
+    "lei": 2963, "data": "2025-12-15", "pdf": "https://s3.amazonaws.com/paraisopolis.mg.gov.br/wp-content/uploads/2025/12/LEI-2963_LOA-2026.pdf",
+    "total": 109500000.00, "prefeitura": 100000000.00, "saae": 7000000.00, "camara": 2500000.00, "pct": 20,
+    "leis": [],
+    "nota": "O PLO 55/2026 pede mais 7% de limite. Até 26/12/2026 não havia lei publicada no site da Prefeitura com essa ampliação."
+  }
+}
