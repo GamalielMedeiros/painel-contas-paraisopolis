@@ -61,6 +61,7 @@ async function listarSite() {
         const titulo = d.title.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
         const [dd, mm, aa] = (d['cf:data'] || '').split('/');
         if (!aa || +aa < ANO_INICIAL - 1) continue;
+        if (+aa < ANO_INICIAL && !/estima a receita/i.test(d['cf:descricao'] || '')) continue; // de 2022 só a LOA de 2023
         const pdfs = [...(d['cf:resultado'] || '').matchAll(/action="([^"]+)"/g)].map((m) => m[1]);
         const descricao = (d['cf:descricao'] || '').replace(/\s+/g, ' ').trim();
         const tipo = /^lei/i.test(titulo) ? 'lei' : /decreto/i.test(titulo) ? 'decreto' : (d['tax:tipo_instrumento'] || '').toLowerCase();

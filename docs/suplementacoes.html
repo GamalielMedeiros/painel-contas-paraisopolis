@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suplementações e decretos – Paraisópolis</title>
+<meta name="description" content="Créditos adicionais abertos por decreto em Paraisópolis-MG, comparados ao limite da LOA de cada ano.">
+<style>
+:root {
+  color-scheme: light;
+  --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --s1: #257de0; --s2: #e8830c; --track: #e3ebf5; --wash: rgba(37,125,224,0.08);
+  --good: #0aac23; --good-ink: #006c10; --warn: #fbb315; --warn-ink: #8a5a00; --crit: #dc3c3d; --crit-ink: #b42324; --mute: #9c9c9c;
+  --sup: #257de0; --anu: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --s1: #338ced; --s2: #f29a3a; --track: #26313d; --wash: rgba(51,140,237,0.12);
+    --good-ink: #53c556; --warn-ink: #fbc54a; --crit-ink: #f07070; --mute: #666666; --sup: #338ced; --anu: #f07070;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--plane); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--s1); }
+header.top { background: var(--surface); border-bottom: 1px solid var(--border); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+.top .wrap { padding-top: 14px; padding-bottom: 12px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.voltar { font-size: 13px; text-decoration: none; display: inline-block; margin-bottom: 4px; }
+h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: -0.01em; }
+.sub { color: var(--ink-2); font-size: 13px; }
+.ctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--ink); padding: 7px 13px; font: inherit; font-size: 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--s1); color: #fff; }
+select, input[type=search] { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); }
+main { padding: 18px 0 40px; }
+.grid { display: grid; gap: 14px; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 14px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.card .desc { color: var(--ink-2); font-size: 13px; margin: 0 0 12px; }
+.mt { margin-top: 14px; }
+.kpi .lbl { color: var(--ink-2); font-size: 13px; }
+.kpi .val { font-size: 24px; font-weight: 600; margin: 2px 0; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.kpi .det { font-size: 13px; color: var(--ink-2); }
+.alerta { border: 1px solid var(--border); border-left: 4px solid var(--crit); background: var(--surface); border-radius: 8px; padding: 11px 14px; margin-bottom: 10px; font-size: 14px; }
+.alerta.warn { border-left-color: var(--warn); }
+.alerta.info { border-left-color: var(--s1); }
+.alerta b { font-weight: 600; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 12.5px; white-space: nowrap; }
+th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.tot td { font-weight: 600; }
+tr.cl { cursor: pointer; } tr.cl:hover td { background: var(--wash); }
+.sm { color: var(--ink-2); font-size: 12.5px; }
+.st { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--border); white-space: nowrap; margin: 2px 4px 0 0; }
+.st i { width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--mute)); display: inline-block; }
+.bar { position: relative; height: 10px; background: var(--track); border-radius: 0 4px 4px 0; min-width: 70px; }
+.bar b { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; background: var(--s1); }
+.bar.over b { background: var(--crit); }
+.bar .lim { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.cb { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; min-width: 160px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; min-width: 140px; }
+.duo .bar { border-radius: 0; } .duo .l b { left: auto; right: 0; background: var(--anu); border-radius: 4px 0 0 4px; } .duo .r b { background: var(--sup); }
+.tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; white-space: nowrap; z-index: 3; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin-top: 6px; }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--c); vertical-align: middle; margin-right: 5px; }
+.legend i.d { border-top-style: dashed; }
+dialog { border: 1px solid var(--border); border-radius: 12px; padding: 0; background: var(--surface); color: var(--ink); width: min(860px, calc(100vw - 20px)); max-height: calc(100vh - 30px); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+.dh { padding: 16px 18px 6px; display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+.dh h2 { margin: 0; font-size: 18px; } .dh p { margin: 3px 0 0; color: var(--ink-2); font-size: 13px; }
+.x { border: 0; background: none; font-size: 22px; line-height: 1; color: var(--ink-2); cursor: pointer; padding: 2px 6px; }
+.db { padding: 4px 18px 18px; overflow-y: auto; max-height: calc(100vh - 120px); }
+.db h3 { font-size: 13px; color: var(--ink-2); font-weight: 600; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .03em; }
+.kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.kp div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.kp b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+.kp span { font-size: 12.5px; color: var(--ink-2); }
+.btn { font: inherit; font-size: 14px; border-radius: 8px; padding: 6px 12px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; }
+footer { color: var(--ink-2); font-size: 12.5px; padding: 18px 0 30px; border-top: 1px solid var(--border); }
+.loading { padding: 60px 0; text-align: center; color: var(--ink-2); }
+@media (max-width: 560px) { .kpi .val { font-size: 20px; } .g2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div>
+    <a class="voltar" href="./">← Contas públicas</a>
+    <h1>Suplementações e decretos</h1>
+    <div class="sub" id="sub">Créditos adicionais abertos por decreto, comparados ao limite da LOA do ano</div>
+  </div>
+  <div class="ctl">
+    <select id="selAno" aria-label="Ano"></select>
+    <div class="seg" role="group" aria-label="Entidade" id="seg">
+      <button data-e="prefeitura" aria-pressed="true">Prefeitura</button>
+      <button data-e="saae" aria-pressed="false">SAAE</button>
+      <button data-e="camara" aria-pressed="false">Câmara</button>
+    </div>
+  </div>
+</div></header>
+<main><div class="wrap" id="app"><div class="loading">Carregando…</div></div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<dialog id="dlg"></dialog>
+
+<script>
+'use strict';
+const fN = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fP = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const fI = new Intl.NumberFormat('pt-BR');
+const brl = (v) => v == null || isNaN(v) ? '—' : 'R$ ' + fN.format(v);
+function brlC(v) {
+  if (v == null || isNaN(v)) return '—';
+  const a = Math.abs(v), s = v < 0 ? '−' : '';
+  if (a >= 1e6) return `${s}R$ ${fP.format(a / 1e6)} mi`;
+  if (a >= 1e3) return `${s}R$ ${fI.format(Math.round(a / 1e3))} mil`;
+  return `${s}R$ ${fN.format(a)}`;
+}
+const pct = (v) => v == null || !isFinite(v) ? '—' : fP.format(v) + '%';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dBR = (iso) => iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—';
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const mesBR = (ym) => ym ? `${MES[+ym.slice(5, 7) - 1]}/${ym.slice(0, 4)}` : '—';
+const sem = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const soma = (l, f) => l.reduce((s, x) => s + (f(x) || 0), 0);
+const NOME = { prefeitura: 'Prefeitura', saae: 'SAAE', camara: 'Câmara' };
+const INCISO = { prefeitura: 'III', camara: 'IV', saae: 'V' };
+
+let IDX, DADOS = {}, ANO, ENT = 'prefeitura', busca = '', agrup = 'unidade';
+
+function lerHash() {
+  const m = location.hash.match(/^#(\d{4})(?:\/(\w+))?/);
+  if (m) { ANO = +m[1]; if (NOME[m[2]]) ENT = m[2]; }
+}
+const marcar = () => history.replaceState(null, '', `#${ANO}/${ENT}`);
+
+async function carregarAno(a) {
+  if (!DADOS[a]) DADOS[a] = await fetch(`data/suplementacoes/${a}.json`).then((r) => r.json());
+  return DADOS[a];
+}
+
+// ---------------------------------------------------------------- cálculos
+function calcular(D) {
+  const decs = D.decretos.filter((d) => d.entidade === ENT);
+  const loa = D.loa || {};
+  const daLoa = decs.filter((d) => d.leiLoa !== false && !d.especial);
+  const r = {
+    decs, daLoa, outrasLeis: decs.filter((d) => d.leiLoa === false || d.especial),
+    total: soma(decs, (d) => d.total), anul: soma(decs, (d) => d.recursos?.anulacao), sup: soma(decs, (d) => d.recursos?.superavit),
+    exc: soma(decs, (d) => d.recursos?.excesso), oper: soma(decs, (d) => d.recursos?.operacao),
+    anulLoa: soma(daLoa, (d) => d.recursos?.anulacao), reserva: soma(daLoa, (d) => d.reserva), p5: soma(daLoa, (d) => d.mesmoGrupo),
+  };
+  r.novos = r.sup + r.exc + r.oper;
+  // bases do limite
+  const p = (loa.pct || 0) / 100;
+  r.bases = ENT === 'prefeitura'
+    ? [{ nome: 'Orçamento do Município (LOA inteira)', base: loa.total }, { nome: 'Orçamento só da Prefeitura', base: loa.prefeitura }]
+    : [{ nome: ENT === 'saae' ? 'Orçamento do SAAE' : 'Orçamento da Câmara', base: loa[ENT] }];
+  const extraPct = ENT === 'prefeitura' ? soma((loa.leis || []).filter((l) => l.tipo === 'pct'), (l) => l.pct) : 0;
+  r.bases.forEach((b) => { b.limite = b.base * p; b.limiteExtra = extraPct ? b.base * (p + extraPct / 100) : null; });
+  r.estrito = r.anulLoa; r.flex = r.anulLoa - r.reserva - r.p5;
+  return r;
+}
+
+function serieAcumulada(daLoa) {
+  const pts = []; let acc = 0;
+  daLoa.slice().sort((a, b) => a.data.localeCompare(b.data) || a.numero - b.numero).forEach((d) => { acc += d.recursos?.anulacao || 0; pts.push({ data: d.data, v: acc, d }); });
+  return pts;
+}
+
+// ---------------------------------------------------------------- render
+function render() {
+  document.querySelectorAll('#seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.e === ENT));
+  const D = DADOS[ANO]; const loa = D.loa || {};
+  const R = calcular(D);
+  let h = '';
+
+  // alertas
+  const al = [];
+  const b0 = R.bases[0];
+  if (b0 && b0.base) {
+    for (const b of R.bases) if (R.estrito > b.limite + 0.5) al.push(['crit', `As anulações em decretos da LOA (${brl(R.estrito)}) passam do limite de ${loa.pct}% calculado sobre ${b.nome.toLowerCase()} (${brl(b.limite)}) em ${brl(R.estrito - b.limite)}.`]);
+  }
+  const port = ENT !== 'camara' && D.portal && D.portal[ENT];
+  if (port) {
+    const dif = port.alteracao - R.novos;
+    if (Math.abs(dif) > 1000) al.push([dif > 0 ? 'crit' : 'warn', `O Portal da Transparência registra ${brl(port.alteracao)} de aumento de dotação em ${ANO}, mas os decretos publicados no site trazem ${brl(R.novos)} de recursos novos (superávit, excesso e operação de crédito). Diferença de <b>${brl(dif)}</b>, sem decreto publicado que a explique.${dif > 0 ? ' O uso do limite abaixo só conta os decretos publicados, então o uso real pode ser maior.' : ''}`]);
+  }
+  const semPdf = D.decretos.filter((d) => !d.entidade);
+  if (semPdf.length) al.push(['warn', `${semPdf.length === 1 ? 'Um decreto listado' : semPdf.length + ' decretos listados'} no site como crédito suplementar sem PDF válido: ${semPdf.map((d) => d.numero + ' (' + esc(d.avisos?.[0] || '') + ')').join('; ')}.`]);
+  if (loa.nota && ENT === 'prefeitura') al.push(['info', esc(loa.nota)]);
+  h += al.map(([c, t]) => `<div class="alerta ${c === 'crit' ? '' : c}">${t}</div>`).join('');
+
+  // kpis
+  const kpi = (l, v, d) => `<div class="card kpi"><div class="lbl">${l}</div><div class="val">${v}</div><div class="det">${d}</div></div>`;
+  const usoPct = b0 && b0.limite ? (R.estrito / b0.limite) * 100 : null;
+  h += `<div class="grid kpis">
+    ${kpi('Total suplementado', brlC(R.total), `${R.decs.length} ${R.decs.length === 1 ? 'decreto' : 'decretos'} publicados`)}
+    ${kpi('Por anulação de dotações', brlC(R.anul), R.total ? pct((R.anul / R.total) * 100) + ' do total' : '')}
+    ${kpi('Superávit financeiro', brlC(R.sup), 'sobra de anos anteriores')}
+    ${kpi('Excesso de arrecadação', brlC(R.exc + R.oper), R.oper ? `inclui ${brlC(R.oper)} de operação de crédito` : 'receita acima da prevista')}
+    ${kpi(`Limite da LOA usado`, pct(usoPct), b0 && b0.limite ? `de ${brlC(b0.limite)} (${loa.pct}% de ${brlC(b0.base)})` : 'LOA sem dado')}
+  </div>`;
+
+  // limite
+  h += `<div class="card"><h2>Limite da LOA ${ANO}</h2><p class="desc">${loa.lei ? `Lei ${fI.format(loa.lei)}${loa.data ? ', de ' + dBR(loa.data) : ''}` : 'LOA'}, art. 4º, inciso ${INCISO[ENT]}: até ${loa.pct || '—'}% ${ENT === 'prefeitura' ? 'do orçamento do Município, para a Prefeitura' : ENT === 'saae' ? 'do detalhamento de despesa da administração indireta' : 'do Órgão Câmara Municipal'}, mediante anulação de dotações. Superávit, excesso de arrecadação e reserva de contingência são recursos à parte e não entram nesse limite. ${loa.pdf ? `<a href="${esc(loa.pdf)}" target="_blank" rel="noopener">Ler a LOA</a>` : ''}</p>`;
+  if (ENT === 'prefeitura') h += `<p class="sm" style="margin:-4px 0 12px">A lei fala em "orçamento do Município", que pode ser a LOA inteira (${brlC(loa.total)}) ou só a parte da Prefeitura (${brlC(loa.prefeitura)}). As duas leituras aparecem abaixo.</p>`;
+  h += `<div class="tw"><table><thead><tr><th>Base de cálculo</th><th class="n">Limite (${loa.pct}%)</th><th class="n">Usado, leitura estrita</th><th class="n">Usado, leitura favorável</th><th>Situação</th></tr></thead><tbody>`;
+  for (const b of R.bases) {
+    const u1 = b.limite ? R.estrito / b.limite * 100 : null, u2 = b.limite ? R.flex / b.limite * 100 : null;
+    const bar = (u) => `<div class="cb"><div class="bar ${u > 100 ? 'over' : ''}"><b style="width:${Math.min(100, u || 0)}%"></b></div><span class="sm">${pct(u)}</span></div>`;
+    const sit = u1 > 100 ? (u2 > 100 ? stTag('Acima do limite', 'var(--crit)') : stTag('Acima só na leitura estrita', 'var(--warn)')) : u1 > 90 ? stTag('Perto do limite', 'var(--warn)') : stTag('Dentro do limite', 'var(--good)');
+    h += `<tr><td>${esc(b.nome)}<div class="sm">${brl(b.base)}</div></td><td class="n">${brl(b.limite)}${b.limiteExtra ? `<div class="sm">com lei de ampliação: ${brl(b.limiteExtra)}</div>` : ''}</td><td class="n">${brl(R.estrito)}${bar(u1)}</td><td class="n">${brl(R.flex)}${bar(u2)}</td><td>${sit}</td></tr>`;
+  }
+  h += `</tbody></table></div>
+  <p class="sm" style="margin:10px 0 0"><b>Leitura estrita:</b> soma de todas as anulações dos decretos abertos com base na LOA. <b>Leitura favorável:</b> tira dessa soma a anulação da Reserva de Contingência (${brl(R.reserva)}, que o inciso VI trata como recurso próprio) e uma estimativa das realocações que o § 5º manda não contar (${brl(R.p5)}: valores tirados e postos na mesma unidade, mesma ação e mesmo grupo de despesa, dentro do mesmo decreto).</p>`;
+  const leisCfg = (loa.leis || []);
+  if (R.outrasLeis.length || (ENT === 'prefeitura' && leisCfg.length)) {
+    h += `<h3 class="sm" style="margin:14px 0 4px;text-transform:uppercase;letter-spacing:.03em">Créditos por lei específica (fora do limite da LOA)</h3><div class="tw"><table><tbody>`;
+    if (ENT === 'prefeitura') leisCfg.forEach((l) => { const dl = R.outrasLeis.filter((d) => d.lei === l.lei); h += `<tr><td>Lei ${fI.format(l.lei)} <span class="sm">${dBR(l.data)}</span></td><td>${esc(l.resumo)}</td><td class="n">${l.tipo === 'pct' ? '+' + l.pct + '%' : l.valor ? brl(l.valor) : ''}</td><td class="sm">${dl.length ? 'Decreto ' + dl.map((d) => d.numero).join(', ') : ''}</td></tr>`; });
+    R.outrasLeis.filter((d) => !leisCfg.some((l) => l.lei === d.lei)).forEach((d) => { h += `<tr><td>Lei ${d.lei ? fI.format(d.lei) : '—'}</td><td>${d.especial ? 'Crédito especial' : 'Crédito suplementar'}</td><td class="n">${brl(d.total)}</td><td class="sm">Decreto ${d.numero}</td></tr>`; });
+    h += `</tbody></table></div>`;
+  }
+  // gráfico acumulado
+  const serie = serieAcumulada(R.daLoa);
+  if (serie.length && b0 && b0.limite) h += `<h3 class="sm" style="margin:16px 0 4px;text-transform:uppercase;letter-spacing:.03em">Anulações acumuladas ao longo do ano</h3><div class="chart" id="chAcum"></div>`;
+  h += `</div>`;
+
+  // portal x decretos
+  if (port && port.mensal) {
+    const novosAte = (m) => soma(R.decs.filter((d) => +d.data.slice(5, 7) <= m), (d) => (d.recursos?.superavit || 0) + (d.recursos?.excesso || 0) + (d.recursos?.operacao || 0));
+    h += `<div class="card mt"><h2>Portal da Transparência x decretos publicados</h2><p class="desc">Anulação e suplementação se compensam; o que muda o total do orçamento são os recursos novos (superávit, excesso e operação de crédito). Por isso o aumento de dotação registrado no portal deveria bater com a soma desses recursos nos decretos. Quando o portal anda e os decretos não, falta decreto publicado no site.</p>
+    <div class="tw"><table><thead><tr><th>Até o fim de</th><th class="n">Aumento de dotação no portal</th><th class="n">Recursos novos nos decretos</th><th class="n">Diferença</th><th></th></tr></thead><tbody>`;
+    port.mensal.forEach((v, i) => {
+      if (v == null) return;
+      const dd = novosAte(i + 1), dif = v - dd;
+      h += `<tr><td>${MES[i]}/${ANO}</td><td class="n">${brl(v)}</td><td class="n">${brl(dd)}</td><td class="n">${brl(dif)}</td><td>${Math.abs(dif) > 1000 ? stTag(dif > 0 ? 'Sem decreto publicado' : 'Decreto sem registro no portal', dif > 0 ? 'var(--crit)' : 'var(--warn)') : stTag('Confere', 'var(--good)')}</td></tr>`;
+    });
+    h += `</tbody></table></div><p class="sm" style="margin:8px 0 0">Portal consultado em ${dBR(D.portal.consultadoEm)}. Dotação inicial ${brl(port.inicial)}; atualizada ${brl(port.atualizada)}.</p></div>`;
+  } else if (ENT === 'camara') {
+    h += `<div class="card mt"><h2>Portal da Transparência</h2><p class="desc" style="margin:0">A Câmara não está no Portal da Transparência da Prefeitura, então não há como cruzar os decretos dela com o portal.</p></div>`;
+  }
+
+  // decretos
+  h += `<div class="card mt"><h2>Decretos</h2><p class="desc">Toque num decreto para ver cada dotação suplementada e anulada.</p><div class="tw"><table><thead><tr><th>Decreto</th><th>Data</th><th class="n">Total</th><th class="n">Anulação</th><th class="n">Superávit</th><th class="n">Excesso</th><th>No site desde</th><th>Assinatura digital</th><th>Observações</th></tr></thead><tbody>`;
+  R.decs.forEach((d) => {
+    const obs = [];
+    const atrasoPost = d.postado ? mesesEntre(d.data.slice(0, 7), d.postado) : null;
+    if (atrasoPost >= 2) obs.push(stTag(`Postado ${atrasoPost} meses depois`, 'var(--warn)'));
+    const ass = (d.assinaturas || [])[0];
+    const atrasoAss = ass?.data ? dias(d.data, ass.data) : null;
+    if (atrasoAss > 7) obs.push(stTag(`Assinado ${atrasoAss} dias depois`, 'var(--warn)'));
+    if (!(d.assinaturas || []).length) obs.push(stTag('Sem assinatura digital', 'var(--mute)'));
+    if (d.leiLoa === false) obs.push(stTag(`Lei ${d.lei}`, 'var(--s1)'));
+    if (d.especial) obs.push(stTag('Crédito especial', 'var(--s1)'));
+    (d.outros || []).forEach((o) => obs.push(stTag(`Mexe em dotação ${o.entidade === 'camara' ? 'da Câmara' : o.entidade === 'saae' ? 'do SAAE' : 'da Prefeitura'}`, 'var(--crit)')));
+    if (d.ocr) obs.push(stTag('Lido por OCR', 'var(--mute)'));
+    (d.avisos || []).forEach((a) => obs.push(stTag(a, 'var(--crit)')));
+    h += `<tr class="cl" data-id="${d.id}"><td><b>${d.numero}</b>${d.pdf ? ` <a class="sm" href="${esc(d.pdf)}" target="_blank" rel="noopener" data-link>PDF</a>` : ''}</td><td>${dBR(d.data)}</td><td class="n">${brl(d.total)}</td><td class="n">${brl(d.recursos?.anulacao)}</td><td class="n">${brl(d.recursos?.superavit)}</td><td class="n">${brl((d.recursos?.excesso || 0) + (d.recursos?.operacao || 0))}</td><td>${mesBR(d.postado)}</td><td>${ass ? dBR(ass.data) + `<div class="sm">${esc(ass.nome)}</div>` : '—'}</td><td>${obs.join('') || ''}</td></tr>`;
+  });
+  h += `<tr class="tot"><td>Total</td><td></td><td class="n">${brl(R.total)}</td><td class="n">${brl(R.anul)}</td><td class="n">${brl(R.sup)}</td><td class="n">${brl(R.exc + R.oper)}</td><td colspan="3"></td></tr></tbody></table></div></div>`;
+
+  // origem e destino
+  h += `<div class="card mt"><h2>De onde saiu e para onde foi</h2><p class="desc">Soma de todos os decretos do ano. Em vermelho o que foi anulado, em azul o que foi suplementado.</p>
+  <div class="tools"><div class="seg" id="segAg"><button data-a="unidade" aria-pressed="${agrup === 'unidade'}">Por unidade</button><button data-a="acao" aria-pressed="${agrup === 'acao'}">Por ação</button><button data-a="fonte" aria-pressed="${agrup === 'fonte'}">Por fonte</button></div></div>
+  ${tabelaFluxo(R.decs)}</div>`;
+
+  // busca
+  h += `<div class="card mt"><h2>Buscar dotação</h2><p class="desc">Procure por ação, elemento, unidade, ficha ou fonte (ex.: festas, diárias, 3.3.90.39, ficha 704, 1500).</p>
+  <div class="tools"><input type="search" id="q" placeholder="O que procurar" value="${esc(busca)}" style="flex:1;max-width:420px"></div><div id="res"></div></div>`;
+
+  // leis do ano
+  if (D.leis && D.leis.length && ENT === 'prefeitura') h += `<div class="card mt"><h2>Leis de crédito publicadas em ${ANO}</h2><div class="tw"><table><tbody>${D.leis.map((l) => `<tr><td>Lei ${fI.format(l.numero)}</td><td>${dBR(l.data)}</td><td>${esc(l.descricao)}</td><td>${l.pdf ? `<a href="${esc(l.pdf)}" target="_blank" rel="noopener">PDF</a>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
+
+  const app = document.getElementById('app');
+  app.innerHTML = h;
+  if (serie.length && b0 && b0.limite) grafico(document.getElementById('chAcum'), serie, R.bases);
+  ligar(R);
+  resultadosBusca(R);
+}
+const stTag = (t, c) => `<span class="st" style="--c:${c}"><i></i>${esc(t)}</span>`;
+const mesesEntre = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
+const dias = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+
+function tabelaFluxo(decs) {
+  const g = new Map();
+  const nomeU = {}; decs.forEach((d) => Object.assign(nomeU, d.unidades || {}));
+  const chave = (x) => agrup === 'unidade' ? x[0] : agrup === 'acao' ? x[0] + '|' + x[2] : x[6];
+  const rot = (k, x) => agrup === 'unidade' ? `${esc(nomeU[k] || k)} <span class="sm">${esc(k)}</span>` : agrup === 'acao' ? `${esc(x[3])} <span class="sm">${esc(nomeU[x[0]] || x[0])}</span>` : `Fonte ${esc(k || '—')}`;
+  const add = (x, k2) => { const k = chave(x); const o = g.get(k) || { rot: rot(k, x), s: 0, a: 0 }; o[k2] += x[7]; g.set(k, o); };
+  decs.forEach((d) => { (d.supl || []).forEach((x) => add(x, 's')); (d.anul || []).forEach((x) => add(x, 'a')); });
+  const l = [...g.values()].sort((a, b) => Math.max(b.s, b.a) - Math.max(a.s, a.a));
+  const max = Math.max(1, ...l.map((x) => Math.max(x.s, x.a)));
+  const lim = agrup === 'acao' ? 40 : 200;
+  return `<div class="tw"><table><thead><tr><th>${agrup === 'unidade' ? 'Unidade' : agrup === 'acao' ? 'Ação' : 'Fonte de recurso'}</th><th class="n">Anulado</th><th style="text-align:center">Anulado · Suplementado</th><th class="n">Suplementado</th><th class="n">Saldo</th></tr></thead><tbody>
+  ${l.slice(0, lim).map((x) => `<tr><td>${x.rot}</td><td class="n">${brl(x.a)}</td><td><div class="duo"><div class="bar l"><b style="width:${(x.a / max) * 100}%"></b></div><div class="bar r"><b style="width:${(x.s / max) * 100}%"></b></div></div></td><td class="n">${brl(x.s)}</td><td class="n">${brl(x.s - x.a)}</td></tr>`).join('')}
+  </tbody></table></div>${l.length > lim ? `<p class="sm">Mostrando as ${lim} maiores de ${l.length}.</p>` : ''}`;
+}
+
+function resultadosBusca(R) {
+  const el = document.getElementById('res'); if (!el) return;
+  const q = sem(busca.trim());
+  if (q.length < 2) { el.innerHTML = '<p class="sm" style="margin:0">Digite ao menos duas letras.</p>'; return; }
+  const nomeU = {}; R.decs.forEach((d) => Object.assign(nomeU, d.unidades || {}));
+  const ach = [];
+  for (const d of R.decs) for (const [tipo, lista] of [['Suplementação', d.supl || []], ['Anulação', d.anul || []]]) for (const x of lista) {
+    const txt = sem(`${x[0]} ${nomeU[x[0]] || ''} ficha ${x[1]} ${x[2]} ${x[3]} ${x[4]} ${x[5]} fonte ${x[6]} 1${x[6]}`);
+    if (q.split(/\s+/).every((p) => txt.includes(p))) ach.push({ d, tipo, x });
+  }
+  const s = soma(ach.filter((a) => a.tipo === 'Suplementação'), (a) => a.x[7]), an = soma(ach.filter((a) => a.tipo === 'Anulação'), (a) => a.x[7]);
+  el.innerHTML = ach.length ? `<p class="sm" style="margin:0 0 8px">${ach.length} lançamentos: ${brl(s)} suplementados e ${brl(an)} anulados (saldo ${brl(s - an)}).</p>
+  <div class="tw"><table><thead><tr><th>Decreto</th><th>Data</th><th>Tipo</th><th>Dotação</th><th>Elemento</th><th>Fonte</th><th class="n">Valor</th></tr></thead><tbody>
+  ${ach.slice(0, 300).map(({ d, tipo, x }) => `<tr class="cl" data-id="${d.id}"><td>${d.numero}</td><td>${dBR(d.data)}</td><td>${tipo === 'Anulação' ? stTag('Anulação', 'var(--anu)') : stTag('Suplementação', 'var(--sup)')}</td><td>${esc(x[3])}<div class="sm">${esc(nomeU[x[0]] || x[0])} · ficha ${x[1]} · ${esc(x[2])}</div></td><td>${esc(x[4])}<div class="sm">${esc(x[5])}</div></td><td>${esc(x[6])}</td><td class="n">${brl(x[7])}</td></tr>`).join('')}
+  </tbody></table></div>${ach.length > 300 ? '<p class="sm">Mostrando 300.</p>' : ''}` : '<p class="sm" style="margin:0">Nada encontrado.</p>';
+}
+
+function ligar(R) {
+  const app = document.getElementById('app');
+  app.onclick = (e) => {
+    if (e.target.closest('[data-link]')) return;
+    const ag = e.target.closest('#segAg button'); if (ag) { agrup = ag.dataset.a; render(); return; }
+    const tr = e.target.closest('tr.cl'); if (tr) detalhe(tr.dataset.id);
+  };
+  const q = document.getElementById('q');
+  if (q) q.oninput = () => { busca = q.value; clearTimeout(q._t); q._t = setTimeout(() => resultadosBusca(R), 200); };
+}
+
+function detalhe(id) {
+  const d = DADOS[ANO].decretos.find((x) => x.id === id); if (!d) return;
+  const dlg = document.getElementById('dlg');
+  const nomeU = d.unidades || {};
+  const bloco = (titulo, lista) => {
+    if (!lista || !lista.length) return '';
+    const g = {}; lista.forEach((x) => (g[x[0]] ??= []).push(x));
+    return `<h3>${titulo} · ${brl(soma(lista, (x) => x[7]))}</h3><div class="tw"><table><thead><tr><th>Dotação</th><th>Elemento</th><th>Fonte</th><th class="n">Valor</th></tr></thead><tbody>
+    ${Object.entries(g).map(([u, xs]) => `<tr><td colspan="3"><b>${esc(nomeU[u] || u)}</b> <span class="sm">${esc(u)}</span></td><td class="n"><b>${brl(soma(xs, (x) => x[7]))}</b></td></tr>` + xs.map((x) => `<tr><td>${esc(x[3])}<div class="sm">ficha ${x[1]} · ${esc(x[2])}</div></td><td>${esc(x[4])}<div class="sm">${esc(x[5])}</div></td><td>${esc(x[6])}</td><td class="n">${brl(x[7])}</td></tr>`).join('')).join('')}
+    </tbody></table></div>`;
+  };
+  const rec = d.recursos || {};
+  dlg.innerHTML = `<div class="dh"><div><h2>Decreto ${d.numero}, de ${dBR(d.data)}</h2><p>${NOME[d.entidade] || ''}${d.lei ? ' · com base na Lei ' + fI.format(d.lei) : ''}${d.especial ? ' · crédito especial' : ''}${d.ocr ? ' · lido por OCR, confira no PDF' : ''}</p></div><button class="x" aria-label="Fechar">×</button></div>
+  <div class="db">
+    <div class="kp"><div><b>${brl(d.total)}</b><span>total do decreto</span></div><div><b>${brl(rec.anulacao)}</b><span>anulação de dotações</span></div><div><b>${brl(rec.superavit)}</b><span>superávit financeiro</span></div><div><b>${brl((rec.excesso || 0) + (rec.operacao || 0))}</b><span>excesso de arrecadação</span></div></div>
+    ${d.reserva ? `<p class="sm">Inclui ${brl(d.reserva)} tirados da Reserva de Contingência.</p>` : ''}
+    ${d.mesmoGrupo ? `<p class="sm">Estimativa de realocação dentro da mesma ação e grupo de despesa (§ 5º da LOA): ${brl(d.mesmoGrupo)}.</p>` : ''}
+    ${(d.fontesRecurso || []).length ? `<h3>Fontes do superávit e do excesso</h3><div class="tw"><table><tbody>${d.fontesRecurso.map((f) => `<tr><td>${f.tipo === 'superavit' ? 'Superávit' : f.tipo === 'excesso' ? 'Excesso' : f.tipo}</td><td>${esc(f.fonte)} – ${esc(f.nome)}</td><td class="n">${brl(f.valor)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${bloco('Para onde foi (suplementação)', d.supl)}
+    ${bloco('De onde saiu (anulação)', d.anul)}
+    <h3>Publicação</h3><p class="sm" style="margin:0">No site desde ${mesBR(d.postado)}. ${(d.assinaturas || []).length ? 'Assinatura digital: ' + d.assinaturas.map((a) => `${esc(a.nome)} em ${dBR(a.data)}`).join('; ') + '.' : 'O PDF não tem assinatura digital.'}</p>
+    ${d.pdf ? `<p style="margin:12px 0 0"><a class="btn" href="${esc(d.pdf)}" target="_blank" rel="noopener">Abrir o PDF do decreto</a></p>` : ''}
+  </div>`;
+  dlg.onclick = (e) => { if (e.target === dlg || e.target.closest('.x')) dlg.close(); };
+  if (!dlg.open) dlg.showModal();
+}
+
+// ---------------------------------------------------------------- gráfico
+function grafico(el, serie, bases) {
+  const W = 1000, H = 300, ml = 70, mr = 16, mt = 14, mb = 28;
+  const x0 = new Date(ANO, 0, 1), x1 = new Date(ANO, 11, 31);
+  const X = (d) => ml + ((new Date(d + 'T12:00:00') - x0) / (x1 - x0)) * (W - ml - mr);
+  const maxV = Math.max(...serie.map((p) => p.v), ...bases.map((b) => b.limite || 0)) * 1.08;
+  const Y = (v) => mt + (1 - v / maxV) * (H - mt - mb);
+  const passo = maxV > 2e7 ? 5e6 : maxV > 8e6 ? 2e6 : maxV > 2e6 ? 5e5 : maxV > 4e5 ? 1e5 : 2e4;
+  let g = '';
+  for (let v = 0; v <= maxV; v += passo) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--ink-2)">${brlC(v).replace('R$ ', '')}</text>`;
+  MES.forEach((m, i) => { const xx = ml + (i / 12) * (W - ml - mr); g += `<text x="${xx + 4}" y="${H - 8}" font-size="12" fill="var(--ink-2)">${m}</text>`; });
+  const cores = ['var(--ink)', 'var(--ink-2)'];
+  bases.forEach((b, i) => { if (!b.limite) return; g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(b.limite)}" y2="${Y(b.limite)}" stroke="${cores[i]}" stroke-width="1.5" stroke-dasharray="6 5"/><text x="${W - mr}" y="${Y(b.limite) + (i ? 16 : -6)}" text-anchor="end" font-size="12" fill="var(--ink-2)">limite ${brlC(b.limite)}</text>`; });
+  let d = `M${X(ANO + '-01-01')},${Y(0)}`;
+  serie.forEach((p) => { d += ` H${X(p.data)} V${Y(p.v)}`; });
+  g += `<path d="${d}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
+  serie.forEach((p, i) => { g += `<circle cx="${X(p.data)}" cy="${Y(p.v)}" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" data-i="${i}"/>`; });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Anulações acumuladas e limite da LOA">${g}<rect x="${ml}" y="${mt}" width="${W - ml - mr}" height="${H - mt - mb}" fill="transparent" id="hit"/></svg><div class="tip"></div>
+  <div class="legend"><span><i style="--c:var(--s1)"></i>Anulações acumuladas</span>${bases.map((b, i) => b.limite ? `<span><i class="d" style="--c:${cores[i]}"></i>Limite: ${esc(b.nome.toLowerCase())}</span>` : '').join('')}</div>`;
+  const svg = el.querySelector('svg'), tip = el.querySelector('.tip');
+  svg.addEventListener('mousemove', (e) => {
+    const r = svg.getBoundingClientRect(); const mx = (e.clientX - r.left) * (W / r.width);
+    let best = null, bd = 1e9; serie.forEach((p) => { const dd = Math.abs(X(p.data) - mx); if (dd < bd) { bd = dd; best = p; } });
+    if (!best || bd > 60) { tip.style.display = 'none'; return; }
+    tip.innerHTML = `<b>Decreto ${best.d.numero}</b> · ${dBR(best.data)}<br>anulou ${brl(best.d.recursos?.anulacao)}<br>acumulado ${brl(best.v)}`;
+    tip.style.display = 'block';
+    const px = (X(best.data) / W) * r.width, py = (Y(best.v) / H) * r.height;
+    tip.style.left = Math.min(r.width - 190, Math.max(0, px - 90)) + 'px'; tip.style.top = Math.max(0, py - 78) + 'px';
+  });
+  svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+}
+
+// ---------------------------------------------------------------- início
+(async function () {
+  try {
+    IDX = await fetch('data/suplementacoes/index.json').then((r) => r.json());
+  } catch (e) { document.getElementById('app').innerHTML = '<div class="loading">Não consegui carregar os dados.</div>'; return; }
+  const anos = IDX.anos.map((a) => a.ano);
+  ANO = anos[anos.length - 1]; lerHash(); if (!anos.includes(ANO)) ANO = anos[anos.length - 1];
+  const sel = document.getElementById('selAno');
+  sel.innerHTML = anos.slice().reverse().map((a) => `<option value="${a}" ${a === ANO ? 'selected' : ''}>${a}</option>`).join('');
+  sel.onchange = async () => { ANO = +sel.value; marcar(); await carregarAno(ANO); render(); };
+  document.getElementById('seg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; ENT = b.dataset.e; marcar(); render(); };
+  await carregarAno(ANO); marcar(); render();
+  document.getElementById('foot').innerHTML = `Fontes: decretos e leis da página <a href="https://www.paraisopolis.mg.gov.br/servicos/instrumentos-normativos/" target="_blank" rel="noopener">Instrumentos Normativos</a> da Prefeitura (PDFs lidos automaticamente; confira no original antes de citar), LOA de cada ano e alteração de dotação do Portal da Transparência. Atualizado em ${new Date(IDX.geradoEm).toLocaleString('pt-BR')}.`;
+})();
+</script>
+</body>
+</html>
